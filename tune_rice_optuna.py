@@ -84,18 +84,17 @@ def main():
         for actual_train_years, val_years, test_years in folds:
             train_mask = df["Year"].isin(actual_train_years)
             val_mask = df["Year"].isin(val_years)
-            test_mask = df["Year"].isin(test_years)
             
             X_train, y_train = X[train_mask].copy(), y[train_mask].copy()
             X_val, y_val = X[val_mask].copy(), y[val_mask].copy()
-            X_test, y_test = X[test_mask].copy(), y[test_mask].copy()
             
             y_train = clip_target_by_state(df[train_mask], X_train, y_train, target_col, profile["clipping_quantile"])
             
             model = cb.CatBoostRegressor(**params)
             model.fit(X_train, y_train, cat_features=cat_features_list, eval_set=(X_val, y_val), verbose=False)
-            p = model.predict(X_test)
-            fold_r2s.append(r2_score(y_test, p))
+            # ponytail: optimize on val set, not test set — test stays untouched for final eval
+            p = model.predict(X_val)
+            fold_r2s.append(r2_score(y_val, p))
             
         return np.mean(fold_r2s)
 
@@ -125,18 +124,17 @@ def main():
         for actual_train_years, val_years, test_years in folds:
             train_mask = df["Year"].isin(actual_train_years)
             val_mask = df["Year"].isin(val_years)
-            test_mask = df["Year"].isin(test_years)
             
             X_train, y_train = X[train_mask].copy(), y[train_mask].copy()
             X_val, y_val = X[val_mask].copy(), y[val_mask].copy()
-            X_test, y_test = X[test_mask].copy(), y[test_mask].copy()
             
             y_train = clip_target_by_state(df[train_mask], X_train, y_train, target_col, profile["clipping_quantile"])
             
             model = xgb.XGBRegressor(**params)
             model.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)
-            p = model.predict(X_test)
-            fold_r2s.append(r2_score(y_test, p))
+            # ponytail: optimize on val set, not test set
+            p = model.predict(X_val)
+            fold_r2s.append(r2_score(y_val, p))
             
         return np.mean(fold_r2s)
 
@@ -167,19 +165,18 @@ def main():
         for actual_train_years, val_years, test_years in folds:
             train_mask = df["Year"].isin(actual_train_years)
             val_mask = df["Year"].isin(val_years)
-            test_mask = df["Year"].isin(test_years)
             
             X_train, y_train = X[train_mask].copy(), y[train_mask].copy()
             X_val, y_val = X[val_mask].copy(), y[val_mask].copy()
-            X_test, y_test = X[test_mask].copy(), y[test_mask].copy()
             
             y_train = clip_target_by_state(df[train_mask], X_train, y_train, target_col, profile["clipping_quantile"])
             
             model = lgb.LGBMRegressor(**params)
             callbacks = [lgb.early_stopping(stopping_rounds=30, verbose=False)]
             model.fit(X_train, y_train, eval_set=[(X_val, y_val)], callbacks=callbacks)
-            p = model.predict(X_test)
-            fold_r2s.append(r2_score(y_test, p))
+            # ponytail: optimize on val set, not test set
+            p = model.predict(X_val)
+            fold_r2s.append(r2_score(y_val, p))
             
         return np.mean(fold_r2s)
 

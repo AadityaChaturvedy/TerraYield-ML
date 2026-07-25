@@ -6,6 +6,14 @@ PROJECT_ROOT = pathlib.Path(__file__).parent.parent.resolve()
 DEFAULT_CLIMATE_PATH = PROJECT_ROOT / "data" / "processed" / "district_climate_data_1997_2022.csv"
 DEFAULT_NEIGHBORS_PATH = PROJECT_ROOT / "data" / "processed" / "district_neighbors.json"
 
+# ponytail: single source of truth for crop-specific max yield ceilings (t/ha)
+YIELD_THRESHOLDS = {
+    'rice': 10.0, 'wheat': 10.0, 'maize': 15.0, 'onion': 100.0,
+    'potato': 100.0, 'sugarcane': 250.0, 'arhar_tur': 8.0, 'groundnut': 10.0,
+    'soyabean': 8.0, 'cotton_lint': 15.0, 'ginger': 50.0, 'turmeric': 30.0,
+    'tobacco': 10.0, 'banana': 120.0, 'coconut': 100.0
+}
+
 # Common default model hyperparameters
 DEFAULT_CB_PARAMS = {
     'iterations': 350,
