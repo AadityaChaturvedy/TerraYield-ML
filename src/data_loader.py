@@ -6,7 +6,8 @@ from src.config import (
     PROJECT_ROOT,
     DEFAULT_CLIMATE_PATH,
     DEFAULT_NEIGHBORS_PATH,
-    CROP_PROFILES
+    CROP_PROFILES,
+    YIELD_THRESHOLDS
 )
 from src.district_mappings import district_mapping
 
@@ -93,27 +94,8 @@ def load_and_preprocess(
     df = pd.read_csv(data_path)
     df.replace(-1.0, np.nan, inplace=True)
     
-    # Clip target to crop-specific upper limit to prevent extreme outliers
-    # (Matches thresholds defined in data_ingestion/clean_crop_data.py)
-    yield_thresholds = {
-        'rice': 10.0,
-        'wheat': 10.0,
-        'maize': 15.0,
-        'onion': 100.0,
-        'potato': 100.0,
-        'sugarcane': 250.0,
-        'arhar_tur': 8.0,
-        'groundnut': 10.0,
-        'soyabean': 8.0,
-        'cotton_lint': 15.0,
-        'ginger': 50.0,
-        'turmeric': 30.0,
-        'tobacco': 10.0,
-        'banana': 120.0,
-        'coconut': 100.0
-    }
     crop_name = profile["crop_name"]
-    max_clip = yield_thresholds.get(crop_name, 15.0)
+    max_clip = YIELD_THRESHOLDS.get(crop_name, 15.0)
     df[target_col] = df[target_col].clip(upper=max_clip)
 
     # 5. Map district names to historical boundaries
@@ -138,11 +120,8 @@ def load_and_preprocess(
     
     def calc_expanding_mean(group):
         group = group.sort_values('Year')
-        exp_mean = group[target_col].shift(1).expanding().mean()
-        # Fallback: fill the first year (which is NaN due to shift) with its own value
-        if len(exp_mean) > 0 and pd.isna(exp_mean.iloc[0]):
-            exp_mean.iloc[0] = group[target_col].iloc[0]
-        return exp_mean
+        # ponytail: first year is NaN by design (no prior data); dropped downstream
+        return group[target_col].shift(1).expanding().mean()
 
     df[hist_mean_col] = df.groupby(['State', 'District_mapped'], group_keys=False).apply(calc_expanding_mean)
 
@@ -305,16 +284,14 @@ def load_and_preprocess(
         
         def calc_expanding_mean(g, col):
             g = g.sort_values('Year')
-            res = g[col].shift(1).expanding().mean()
-            if len(res) > 0 and pd.isna(res.iloc[0]):
-                res.iloc[0] = g[col].iloc[0]
-            return res
+            # ponytail: first year NaN by design (no prior data); anomaly will be NaN, dropped downstream
+            return g[col].shift(1).expanding().mean()
 
         def calc_expanding_std(g, col):
             g = g.sort_values('Year')
             res = g[col].shift(1).expanding().std()
-            if len(res) > 0 and pd.isna(res.iloc[0]):
-                res.iloc[0] = 1.0
+            # ponytail: first year has no std (NaN); second year has 1 sample (NaN std).
+            # Fill those with 1.0 to avoid division by zero in Z-score, but do NOT impute expanding mean.
             return res.fillna(1.0).replace(0.0, 1.0)
 
         for col in all_monthly_cols:

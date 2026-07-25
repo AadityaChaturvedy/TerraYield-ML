@@ -6,6 +6,14 @@ PROJECT_ROOT = pathlib.Path(__file__).parent.parent.resolve()
 DEFAULT_CLIMATE_PATH = PROJECT_ROOT / "data" / "processed" / "district_climate_data_1997_2022.csv"
 DEFAULT_NEIGHBORS_PATH = PROJECT_ROOT / "data" / "processed" / "district_neighbors.json"
 
+# ponytail: single source of truth for crop-specific max yield ceilings (t/ha)
+YIELD_THRESHOLDS = {
+    'rice': 10.0, 'wheat': 10.0, 'maize': 15.0, 'onion': 100.0,
+    'potato': 100.0, 'sugarcane': 250.0, 'arhar_tur': 8.0, 'groundnut': 10.0,
+    'soyabean': 8.0, 'cotton_lint': 15.0, 'ginger': 50.0, 'turmeric': 30.0,
+    'tobacco': 10.0, 'banana': 120.0, 'coconut': 100.0
+}
+
 # Common default model hyperparameters
 DEFAULT_CB_PARAMS = {
     'iterations': 350,
@@ -55,16 +63,16 @@ CROP_PROFILES = {
         "core_months": ["Jun", "Jul", "Aug", "Sep"],
         "clipping_quantile": 0.99,
         "cb_params": {
-            'iterations': 374, 'learning_rate': 0.0595, 'depth': 6, 'l2_leaf_reg': 5.750, 
-            'subsample': 0.7083, 'random_strength': 0.3659, 'bootstrap_type': 'Bernoulli', 'random_seed': 42, 'verbose': 0
+            'iterations': 860, 'learning_rate': 0.05257, 'depth': 8, 'l2_leaf_reg': 25.7135, 
+            'subsample': 0.8936, 'random_strength': 0.5321, 'bootstrap_type': 'Bernoulli', 'random_seed': 42, 'verbose': 0
         },
         "xgb_params": {
-            'n_estimators': 728, 'learning_rate': 0.1038, 'max_depth': 6, 'subsample': 0.6383, 
-            'colsample_bytree': 0.8438, 'reg_lambda': 6.2578, 'reg_alpha': 4.0354, 'enable_categorical': True, 'random_state': 42
+            'n_estimators': 417, 'learning_rate': 0.03628, 'max_depth': 6, 'subsample': 0.9165, 
+            'colsample_bytree': 0.5441, 'reg_lambda': 1.7180, 'reg_alpha': 3.3798, 'enable_categorical': True, 'random_state': 42
         },
         "lgb_params": {
-            'n_estimators': 224, 'learning_rate': 0.0393, 'max_depth': 7, 'num_leaves': 19, 
-            'subsample': 0.6004, 'subsample_freq': 1, 'colsample_bytree': 0.6357, 'reg_lambda': 1.4231, 'reg_alpha': 0.0826, 'random_state': 42, 'verbose': -1
+            'n_estimators': 701, 'learning_rate': 0.01311, 'max_depth': 7, 'num_leaves': 46, 
+            'subsample': 0.7511, 'subsample_freq': 1, 'colsample_bytree': 0.7315, 'reg_lambda': 19.9502, 'reg_alpha': 0.00266, 'random_state': 42, 'verbose': -1
         }
     },
     

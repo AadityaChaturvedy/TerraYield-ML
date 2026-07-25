@@ -40,7 +40,7 @@ def get_cv_folds(df, unique_years, n_splits=3, test_years_per_fold=2, val_size_y
         folds.append((actual_train_years, val_years, test_years))
     return folds
 
-def clip_target_by_state(df_train, X_train, y_train, target_col, clipping_quantile=0.99):
+def clip_target_by_state(df_train, X_train, y_train, target_col, clipping_quantile=0.99, max_yield_threshold=15.0):
     """
     Clip training yield values at the specified quantile (e.g., 99th percentile) by state.
 
@@ -56,6 +56,8 @@ def clip_target_by_state(df_train, X_train, y_train, target_col, clipping_quanti
         Target yield column name.
     clipping_quantile : float, default=0.99
         Quantile threshold for outlier clipping.
+    max_yield_threshold : float, default=15.0
+        Crop-specific fallback ceiling for states with insufficient data.
 
     Returns
     -------
@@ -65,7 +67,8 @@ def clip_target_by_state(df_train, X_train, y_train, target_col, clipping_quanti
     # Create temporary df to do group quantile mapping
     train_df = df_train.copy()
     state_q = train_df.groupby("State", observed=True)[target_col].quantile(clipping_quantile)
-    ceilings = X_train["State"].map(state_q).astype(float).fillna(15.0)
+    # ponytail: use crop-specific threshold instead of hardcoded 15.0
+    ceilings = X_train["State"].map(state_q).astype(float).fillna(max_yield_threshold)
     return y_train.clip(upper=ceilings)
 
 def fit_models(

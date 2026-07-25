@@ -20,7 +20,7 @@ import lightgbm as lgb
 import catboost as cb
 
 # Core modules
-from src.config import CROP_PROFILES, PROJECT_ROOT
+from src.config import CROP_PROFILES, PROJECT_ROOT, YIELD_THRESHOLDS
 from src.data_loader import load_and_preprocess
 from src.features import build_feature_list
 from src.models import get_cv_folds, clip_target_by_state, fit_models
@@ -174,7 +174,8 @@ def main():
         X_test, y_test = X[test_mask].copy(), y[test_mask].copy()
 
         # Clip target
-        y_train = clip_target_by_state(df[train_mask], X_train, y_train, target_col, profile["clipping_quantile"])
+        max_threshold = YIELD_THRESHOLDS.get(profile["crop_name"], 15.0)
+        y_train = clip_target_by_state(df[train_mask], X_train, y_train, target_col, profile["clipping_quantile"], max_yield_threshold=max_threshold)
 
         # Train models
         preds = fit_models(
@@ -271,7 +272,8 @@ def main():
     print(f"Optimal iterations found via CV (average): CatBoost={avg_cb_iters}, XGBoost={avg_xgb_iters}, LightGBM={avg_lgb_iters}")
     
     full_state_99th = df.groupby("State", observed=True)[target_col].quantile(profile["clipping_quantile"])
-    ceilings = df["State"].map(full_state_99th).astype(float).fillna(15.0)
+    max_threshold = YIELD_THRESHOLDS.get(profile["crop_name"], 15.0)
+    ceilings = df["State"].map(full_state_99th).astype(float).fillna(max_threshold)
     y_final = y.clip(upper=ceilings)
 
     # CatBoost final model
