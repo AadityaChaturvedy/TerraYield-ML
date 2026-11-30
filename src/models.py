@@ -125,7 +125,13 @@ def fit_models(
 
     # 3. CatBoost
     cb_params_fit = {k: v for k, v in cb_params.items()}
-    cb_params_fit.update({'bootstrap_type': 'Bernoulli', 'random_seed': 42, 'verbose': 0, 'early_stopping_rounds': 30})
+    cb_params_fit.update({
+        'bootstrap_type': 'Bernoulli',
+        'random_seed': 42,
+        'verbose': 0,
+        'early_stopping_rounds': 30,
+        'allow_writing_files': False,
+    })
     model_cb = cb.CatBoostRegressor(**cb_params_fit)
     model_cb.fit(X_train, y_train, cat_features=cat_features, eval_set=(X_val, y_val), verbose=False)
     p_cb_val = model_cb.predict(X_val)
@@ -136,4 +142,26 @@ def fit_models(
         'lgb': {'val': p_lgb_val, 'test': p_lgb_test, 'best_iter': getattr(model_lgb, 'best_iteration_', lgb_params.get('n_estimators', 200))},
         'cb': {'val': p_cb_val, 'test': p_cb_test, 'best_iter': model_cb.get_best_iteration() if model_cb.get_best_iteration() is not None else cb_params.get('iterations', 350)}
     }
+
+
+def summarize_cv_results(cv_results, model_keys=("xgb", "lgb", "cb", "ens")):
+    """Compute standardized per-fold and aggregate sample statistics (ddof=1) across models."""
+    ddof = 1 if len(cv_results) > 1 else 0
+    summary = {}
+    for m in model_keys:
+        r2s = [float(r[f"{m}_r2"]) for r in cv_results]
+        rmses = [float(r[f"{m}_rmse"]) for r in cv_results]
+        maes = [float(r[f"{m}_mae"]) for r in cv_results]
+        summary[m] = {
+            "fold_r2s": r2s,
+            "fold_rmses": rmses,
+            "fold_maes": maes,
+            "avg_r2": float(np.mean(r2s)),
+            "std_r2": float(np.std(r2s, ddof=ddof)),
+            "avg_rmse": float(np.mean(rmses)),
+            "std_rmse": float(np.std(rmses, ddof=ddof)),
+            "avg_mae": float(np.mean(maes)),
+            "std_mae": float(np.std(maes, ddof=ddof)),
+        }
+    return summary
 

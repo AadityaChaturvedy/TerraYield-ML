@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 import torch
 torch.set_num_threads(1)
+import json
 import torch.nn as nn
 import torch.optim as optim
 from torch.utils.data import Dataset, DataLoader
@@ -18,10 +19,10 @@ warnings.filterwarnings('ignore')
 torch.manual_seed(42)
 np.random.seed(42)
 
-from src.config import CROP_PROFILES, PROJECT_ROOT
+from src.config import CROP_PROFILES, PROJECT_ROOT, YIELD_THRESHOLDS
 from src.data_loader import load_and_preprocess
 from src.features import build_feature_list
-from src.models import get_cv_folds, clip_target_by_state, fit_models
+from src.models import get_cv_folds, clip_target_by_state, fit_models, summarize_cv_results
 from src.tft_model import TemporalFusionTransformer
 
 class KharifRiceDataset(Dataset):
@@ -303,6 +304,7 @@ def main():
     tree_cv_results = []
 
     # Chronological Out-of-Time CV
+    max_threshold = YIELD_THRESHOLDS.get(profile["crop_name"], 15.0)
     for fold_idx, (actual_train_years, val_years, test_years) in enumerate(folds):
         print(f"--- Fold {fold_idx+1} | Test Years: {test_years.min()}-{test_years.max()} ---")
         
@@ -321,6 +323,9 @@ def main():
         
         # Scale continuous static variables and target values
         # (We use StandardScaler fitted on training set)
+        assert not df_train[static_cont_cols].isna().any().any(), "NaNs in static_cont_cols (train)"
+        assert not df_val[static_cont_cols].isna().any().any(), "NaNs in static_cont_cols (val)"
+        assert not df_test[static_cont_cols].isna().any().any(), "NaNs in static_cont_cols (test)"
         scaler = StandardScaler()
         df_train[static_cont_cols] = scaler.fit_transform(df_train[static_cont_cols])
         df_val[static_cont_cols] = scaler.transform(df_val[static_cont_cols])
@@ -341,7 +346,10 @@ def main():
                             col_name = f"{parts[0]}_{m}_{'_'.join(parts[1:])}"
                     if col_name in df.columns:
                         all_temporal_cols.append(col_name)
-                        
+
+        assert not df_train[all_temporal_cols].isna().any().any(), "NaNs in all_temporal_cols (train)"
+        assert not df_val[all_temporal_cols].isna().any().any(), "NaNs in all_temporal_cols (val)"
+        assert not df_test[all_temporal_cols].isna().any().any(), "NaNs in all_temporal_cols (test)"
         t_scaler = StandardScaler()
         df_train[all_temporal_cols] = t_scaler.fit_transform(df_train[all_temporal_cols])
         df_val[all_temporal_cols] = t_scaler.transform(df_val[all_temporal_cols])
@@ -349,7 +357,10 @@ def main():
         
         # Fit-clip target (standard pipeline mechanism)
         X_train_clip = df_train[features].copy()
-        y_train_clip = clip_target_by_state(df_train, X_train_clip, df_train[target_col], target_col, profile["clipping_quantile"])
+        y_train_clip = clip_target_by_state(
+            df_train, X_train_clip, df_train[target_col], target_col,
+            profile["clipping_quantile"], max_yield_threshold=max_threshold
+        )
         df_train[target_col] = y_train_clip
         
         # Create PyTorch datasets and loaders
@@ -380,17 +391,18 @@ def main():
         y_test = df_test[target_col].values
         
         # Compute TFT Metrics
-        r2_tft = r2_score(y_test, preds_tft)
-        rmse_tft = np.sqrt(mean_squared_error(y_test, preds_tft))
-        mae_tft = mean_absolute_error(y_test, preds_tft)
+        r2_tft = float(r2_score(y_test, preds_tft))
+        rmse_tft = float(np.sqrt(mean_squared_error(y_test, preds_tft)))
+        mae_tft = float(mean_absolute_error(y_test, preds_tft))
         
         print(f"  TFT | Test R²: {r2_tft:.4f} | RMSE: {rmse_tft:.4f} | MAE: {mae_tft:.4f}")
         
         tft_cv_results.append({
             'fold': fold_idx+1,
-            'r2': r2_tft,
-            'rmse': rmse_tft,
-            'mae': mae_tft,
+            'test_years': [int(yv) for yv in test_years],
+            'tft_r2': r2_tft,
+            'tft_rmse': rmse_tft,
+            'tft_mae': mae_tft,
             'tft_errs': np.abs(y_test - preds_tft)
         })
         
@@ -399,7 +411,10 @@ def main():
         # ----------------------------------------------------
         cat_features_list = ["State", "District_mapped"]
         X_tr = df[train_mask][features].copy()
-        y_tr = clip_target_by_state(df[train_mask], X_tr, df[train_mask][target_col], target_col, profile["clipping_quantile"])
+        y_tr = clip_target_by_state(
+            df[train_mask], X_tr, df[train_mask][target_col], target_col,
+            profile["clipping_quantile"], max_yield_threshold=max_threshold
+        )
         
         X_va, y_va = df[val_mask][features].copy(), df[val_mask][target_col].copy()
         X_te, y_te = df[test_mask][features].copy(), df[test_mask][target_col].copy()
@@ -417,35 +432,33 @@ def main():
         p_cb = tree_preds['cb']['test']
         p_ens = 0.10 * p_xgb + 0.10 * p_lgb + 0.80 * p_cb
         
-        r2_ens = r2_score(y_te, p_ens)
-        rmse_ens = np.sqrt(mean_squared_error(y_te, p_ens))
-        mae_ens = mean_absolute_error(y_te, p_ens)
+        r2_ens = float(r2_score(y_te, p_ens))
+        rmse_ens = float(np.sqrt(mean_squared_error(y_te, p_ens)))
+        mae_ens = float(mean_absolute_error(y_te, p_ens))
         
         print(f"  Ensemble | Test R²: {r2_ens:.4f} | RMSE: {rmse_ens:.4f} | MAE: {mae_ens:.4f}\n")
         
         tree_cv_results.append({
             'fold': fold_idx+1,
-            'xgb_r2': r2_score(y_te, p_xgb),
-            'lgb_r2': r2_score(y_te, p_lgb),
-            'cb_r2': r2_score(y_te, p_cb),
+            'test_years': [int(yv) for yv in test_years],
+            'xgb_r2': float(r2_score(y_te, p_xgb)),
+            'xgb_rmse': float(np.sqrt(mean_squared_error(y_te, p_xgb))),
+            'xgb_mae': float(mean_absolute_error(y_te, p_xgb)),
+            'lgb_r2': float(r2_score(y_te, p_lgb)),
+            'lgb_rmse': float(np.sqrt(mean_squared_error(y_te, p_lgb))),
+            'lgb_mae': float(mean_absolute_error(y_te, p_lgb)),
+            'cb_r2': float(r2_score(y_te, p_cb)),
+            'cb_rmse': float(np.sqrt(mean_squared_error(y_te, p_cb))),
+            'cb_mae': float(mean_absolute_error(y_te, p_cb)),
             'ens_r2': r2_ens,
             'ens_rmse': rmse_ens,
             'ens_mae': mae_ens,
-            'ens_errs': np.abs(y_te - p_ens)
+            'ens_errs': np.abs(y_te.values - p_ens)
         })
 
-    # Average metrics
-    avg_tft_r2 = np.mean([r['r2'] for r in tft_cv_results])
-    avg_tft_rmse = np.mean([r['rmse'] for r in tft_cv_results])
-    avg_tft_mae = np.mean([r['mae'] for r in tft_cv_results])
-    
-    avg_ens_r2 = np.mean([r['ens_r2'] for r in tree_cv_results])
-    avg_ens_rmse = np.mean([r['ens_rmse'] for r in tree_cv_results])
-    avg_ens_mae = np.mean([r['ens_mae'] for r in tree_cv_results])
-    
-    avg_cb_r2 = np.mean([r['cb_r2'] for r in tree_cv_results])
-    avg_xgb_r2 = np.mean([r['xgb_r2'] for r in tree_cv_results])
-    avg_lgb_r2 = np.mean([r['lgb_r2'] for r in tree_cv_results])
+    # Average metrics using standardized sample SD (ddof=1)
+    tft_summary = summarize_cv_results(tft_cv_results, model_keys=("tft",))["tft"]
+    tree_summary = summarize_cv_results(tree_cv_results, model_keys=("xgb", "lgb", "cb", "ens"))
     
     from scipy import stats
     all_tft_errors = np.concatenate([r['tft_errs'] for r in tft_cv_results])
@@ -456,11 +469,11 @@ def main():
     w_stat, w_pval = stats.wilcoxon(all_tft_errors, all_ens_errors)
     
     # Effect sizes
-    mae_diff = np.mean(all_ens_errors) - np.mean(all_tft_errors)
+    mae_diff = float(np.mean(all_ens_errors) - np.mean(all_tft_errors))
     
     # Cohen's d for paired samples (dz)
     diffs = all_ens_errors - all_tft_errors
-    cohens_d = np.mean(diffs) / np.std(diffs, ddof=1)
+    cohens_d = float(np.mean(diffs) / np.std(diffs, ddof=1))
 
     print("\n" + "="*80)
     print("STATISTICAL SIGNIFICANCE TESTS (TFT vs Ensemble)")
@@ -475,16 +488,56 @@ def main():
     print("="*80)
     
     summary_data = [
-        ["TFT (Ours)", f"{tft_cv_results[0]['r2']:.4f}", f"{tft_cv_results[1]['r2']:.4f}", f"{tft_cv_results[2]['r2']:.4f}", f"{avg_tft_r2:.4f}", f"{avg_tft_rmse:.4f}", f"{avg_tft_mae:.4f}"],
-        ["CatBoost (Tuned)", f"{tree_cv_results[0]['cb_r2']:.4f}", f"{tree_cv_results[1]['cb_r2']:.4f}", f"{tree_cv_results[2]['cb_r2']:.4f}", f"{avg_cb_r2:.4f}", "-", "-"],
-        ["XGBoost (Tuned)", f"{tree_cv_results[0]['xgb_r2']:.4f}", f"{tree_cv_results[1]['xgb_r2']:.4f}", f"{tree_cv_results[2]['xgb_r2']:.4f}", f"{avg_xgb_r2:.4f}", "-", "-"],
-        ["LightGBM (Tuned)", f"{tree_cv_results[0]['lgb_r2']:.4f}", f"{tree_cv_results[1]['lgb_r2']:.4f}", f"{tree_cv_results[2]['lgb_r2']:.4f}", f"{avg_lgb_r2:.4f}", "-", "-"],
-        ["Robust Ensemble", f"{tree_cv_results[0]['ens_r2']:.4f}", f"{tree_cv_results[1]['ens_r2']:.4f}", f"{tree_cv_results[2]['ens_r2']:.4f}", f"{avg_ens_r2:.4f}", f"{avg_ens_rmse:.4f}", f"{avg_ens_mae:.4f}"]
+        ["TFT (Ours)", f"{tft_summary['fold_r2s'][0]:.4f}", f"{tft_summary['fold_r2s'][1]:.4f}", f"{tft_summary['fold_r2s'][2]:.4f}", f"{tft_summary['avg_r2']:.4f} ± {tft_summary['std_r2']:.4f}", f"{tft_summary['avg_rmse']:.4f}", f"{tft_summary['avg_mae']:.4f}"],
+        ["CatBoost (Tuned)", f"{tree_summary['cb']['fold_r2s'][0]:.4f}", f"{tree_summary['cb']['fold_r2s'][1]:.4f}", f"{tree_summary['cb']['fold_r2s'][2]:.4f}", f"{tree_summary['cb']['avg_r2']:.4f} ± {tree_summary['cb']['std_r2']:.4f}", f"{tree_summary['cb']['avg_rmse']:.4f}", f"{tree_summary['cb']['avg_mae']:.4f}"],
+        ["XGBoost (Tuned)", f"{tree_summary['xgb']['fold_r2s'][0]:.4f}", f"{tree_summary['xgb']['fold_r2s'][1]:.4f}", f"{tree_summary['xgb']['fold_r2s'][2]:.4f}", f"{tree_summary['xgb']['avg_r2']:.4f} ± {tree_summary['xgb']['std_r2']:.4f}", f"{tree_summary['xgb']['avg_rmse']:.4f}", f"{tree_summary['xgb']['avg_mae']:.4f}"],
+        ["LightGBM (Tuned)", f"{tree_summary['lgb']['fold_r2s'][0]:.4f}", f"{tree_summary['lgb']['fold_r2s'][1]:.4f}", f"{tree_summary['lgb']['fold_r2s'][2]:.4f}", f"{tree_summary['lgb']['avg_r2']:.4f} ± {tree_summary['lgb']['std_r2']:.4f}", f"{tree_summary['lgb']['avg_rmse']:.4f}", f"{tree_summary['lgb']['avg_mae']:.4f}"],
+        ["Robust Ensemble", f"{tree_summary['ens']['fold_r2s'][0]:.4f}", f"{tree_summary['ens']['fold_r2s'][1]:.4f}", f"{tree_summary['ens']['fold_r2s'][2]:.4f}", f"{tree_summary['ens']['avg_r2']:.4f} ± {tree_summary['ens']['std_r2']:.4f}", f"{tree_summary['ens']['avg_rmse']:.4f}", f"{tree_summary['ens']['avg_mae']:.4f}"]
     ]
     
-    headers = ["Model", "Fold 1 R² (17-18)", "Fold 2 R² (19-20)", "Fold 3 R² (21-22)", "Avg R²", "Avg RMSE", "Avg MAE"]
+    headers = ["Model", "Fold 1 R² (17-18)", "Fold 2 R² (19-20)", "Fold 3 R² (21-22)", "Avg R² (±SD)", "Avg RMSE", "Avg MAE"]
     print(tabulate(summary_data, headers=headers, tablefmt="grid"))
-    print("\nDone!\n")
+
+    results_dir = PROJECT_ROOT / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    out_path = results_dir / "tft_vs_ensemble_kharif_rice.json"
+    tft_per_fold_clean = [{k: v for k, v in r.items() if k != "tft_errs"} for r in tft_cv_results]
+    tree_per_fold_clean = [{k: v for k, v in r.items() if k != "ens_errs"} for r in tree_cv_results]
+    payload = {
+        "crop_profile": crop_name,
+        "n_rows": int(len(df)),
+        "n_districts": int(df[["State", "District_mapped"]].drop_duplicates().shape[0]),
+        "n_features_tree": int(len(features)),
+        "tft_hyperparams": {
+            "epochs": int(args.epochs),
+            "batch_size": int(args.batch_size),
+            "d_model": int(args.d_model),
+            "n_heads": int(args.n_heads),
+            "lr": float(args.lr),
+        },
+        "sd_formula": "sample (ddof=1)",
+        "tft": {
+            "per_fold": tft_per_fold_clean,
+            "summary": tft_summary,
+        },
+        "tree_models": {
+            "per_fold": tree_per_fold_clean,
+            "summary": tree_summary,
+        },
+        "statistical_tests": {
+            "n_test_samples": int(len(all_tft_errors)),
+            "paired_t_stat": float(t_stat),
+            "paired_t_pval": float(t_pval),
+            "wilcoxon_stat": float(w_stat),
+            "wilcoxon_pval": float(w_pval),
+            "mae_diff_ens_minus_tft": mae_diff,
+            "cohens_dz": cohens_d,
+        },
+    }
+    with open(out_path, "w") as f:
+        json.dump(payload, f, indent=4)
+    print(f"\nSaved TFT vs Ensemble comparison to: {out_path}")
+    print("Done!\n")
 
 if __name__ == "__main__":
     main()

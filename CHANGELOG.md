@@ -2,6 +2,18 @@
 
 All notable changes to the **TerraYield-ML (TERRA)** project will be documented in this file.
 
+## [1.1.0] - 2026-11-30
+
+### Added
+- **Verified Results Index (`results/`)**: Added structured evaluation JSON/CSV artifacts including `master_results_index.json`, `pipeline_audit.json`, `all_crops_cv_results.json`, `harmonization_ablation_kharif_rice.json`, `ensemble_generalization_check.json`, `error_analysis_kharif_rice.json`, and `shap_feature_importance_kharif_rice.json`.
+- **Deep Learning Benchmark (TFT)**: Added `train_tft.py` / `src/tft_model.py` and paired statistical significance tests (`results/tft_vs_ensemble_kharif_rice.json`; GBDT outperforms TFT with paired $t$-test $p = 3.43 \times 10^{-5}$, Wilcoxon $p = 8.23 \times 10^{-4}$).
+- **Reproducible Plotting Suite**: Added `generate_plots.py`, `scratch/generate_methodology_figures.py`, `data/processed/india_states_soi.geojson`, and publication methodology figures (`plots/methodology_cv_protocol.png`, `plots/methodology_boundary_harmonization.png`).
+
+### Changed
+- **Boundary Harmonization & Mass Conservation**: Rebuilt all 15 harmonized crop panels via `data_ingestion/apply_weights_to_exports.py` using new-to-old geometric polygon intersection weights (`weight_new_to_old`), 108 canonical ingestion overrides across 29 states/UTs (242 crosswalk mappings), 100% area/production conservation (rel. err $< 10^{-6}$), and `clean_crop_data.py` threshold invalidation.
+- **Anti-Leakage Methodology Fixes**: Fixed Optuna tuning to optimize validation folds only, enforced strictly causal expanding climate/yield means prior to merge, standardized sample standard deviation (`ddof=1`) across CV summaries, and enforced crop-specific fallback clipping thresholds.
+- **Documentation Alignment**: Reconciled `README.md`, `data_descriptor.md`, and `data_dictionary.md` with the exact ingestion, masking (`MCD12Q1` on temperature and precipitation only), and new-to-old harmonization pipeline.
+
 ## [1.0.0] - 2026-06-23
 
 ### Added

@@ -1,0 +1,731 @@
+{
+    "crop_profile": "kharif_rice",
+    "n_rows": 9030,
+    "n_features": 114,
+    "method": "xgboost_pred_contribs_exact_treeshap",
+    "shap_pkg_used": false,
+    "top_30_features": [
+        {
+            "rank": 1,
+            "feature": "Kharif_Yield_Lag1",
+            "mean_abs_shap": 0.290957510471344
+        },
+        {
+            "rank": 2,
+            "feature": "Kharif_Yield_Hist_Mean",
+            "mean_abs_shap": 0.15881896018981934
+        },
+        {
+            "rank": 3,
+            "feature": "District_mapped",
+            "mean_abs_shap": 0.12130340188741684
+        },
+        {
+            "rank": 4,
+            "feature": "Kharif_Yield_Lag2",
+            "mean_abs_shap": 0.1149335503578186
+        },
+        {
+            "rank": 5,
+            "feature": "Kharif_Yield_Lag3",
+            "mean_abs_shap": 0.07304613292217255
+        },
+        {
+            "rank": 6,
+            "feature": "Year",
+            "mean_abs_shap": 0.04233720898628235
+        },
+        {
+            "rank": 7,
+            "feature": "State",
+            "mean_abs_shap": 0.026765283197164536
+        },
+        {
+            "rank": 8,
+            "feature": "Kharif_Yield_Spatial_Lag1",
+            "mean_abs_shap": 0.021314755082130432
+        },
+        {
+            "rank": 9,
+            "feature": "Kharif_Yield_Lag1_Anomaly",
+            "mean_abs_shap": 0.01714232750236988
+        },
+        {
+            "rank": 10,
+            "feature": "SoilL1_Aug_Z",
+            "mean_abs_shap": 0.011722687631845474
+        },
+        {
+            "rank": 11,
+            "feature": "Temp_Jun",
+            "mean_abs_shap": 0.010445114225149155
+        },
+        {
+            "rank": 12,
+            "feature": "Kharif_Production_Lag1",
+            "mean_abs_shap": 0.009656812064349651
+        },
+        {
+            "rank": 13,
+            "feature": "Precip_Sep_Anomaly",
+            "mean_abs_shap": 0.008909199386835098
+        },
+        {
+            "rank": 14,
+            "feature": "SoilL1_Aug_Anomaly",
+            "mean_abs_shap": 0.007647077552974224
+        },
+        {
+            "rank": 15,
+            "feature": "Precip_Jul_Anomaly",
+            "mean_abs_shap": 0.007586977444589138
+        },
+        {
+            "rank": 16,
+            "feature": "Precip_Jun_Z",
+            "mean_abs_shap": 0.007525680586695671
+        },
+        {
+            "rank": 17,
+            "feature": "Precip_Sep_Z",
+            "mean_abs_shap": 0.006880283821374178
+        },
+        {
+            "rank": 18,
+            "feature": "Temp_Oct_Z",
+            "mean_abs_shap": 0.0068016392178833485
+        },
+        {
+            "rank": 19,
+            "feature": "Temp_Sep_Z",
+            "mean_abs_shap": 0.006727093830704689
+        },
+        {
+            "rank": 20,
+            "feature": "SoilL1_Sep_Z",
+            "mean_abs_shap": 0.006531381048262119
+        },
+        {
+            "rank": 21,
+            "feature": "NDVI_Sep_Anomaly",
+            "mean_abs_shap": 0.006339767016470432
+        },
+        {
+            "rank": 22,
+            "feature": "CWSI_Jul",
+            "mean_abs_shap": 0.006109698209911585
+        },
+        {
+            "rank": 23,
+            "feature": "Temp_May_Z",
+            "mean_abs_shap": 0.006085566710680723
+        },
+        {
+            "rank": 24,
+            "feature": "Temp_Oct",
+            "mean_abs_shap": 0.005960413254797459
+        },
+        {
+            "rank": 25,
+            "feature": "Soil_Aug_Anomaly",
+            "mean_abs_shap": 0.005924370605498552
+        },
+        {
+            "rank": 26,
+            "feature": "Soil_Aug",
+            "mean_abs_shap": 0.005707443226128817
+        },
+        {
+            "rank": 27,
+            "feature": "Precip_Oct_Anomaly",
+            "mean_abs_shap": 0.005457446910440922
+        },
+        {
+            "rank": 28,
+            "feature": "SoilL1_Jul_Z",
+            "mean_abs_shap": 0.005415853578597307
+        },
+        {
+            "rank": 29,
+            "feature": "NDVI_Sep_Z",
+            "mean_abs_shap": 0.0052556307055056095
+        },
+        {
+            "rank": 30,
+            "feature": "Soil_Sep_Anomaly",
+            "mean_abs_shap": 0.0052429125644266605
+        }
+    ],
+    "all_features_ranked": [
+        {
+            "rank": 1,
+            "feature": "Kharif_Yield_Lag1",
+            "mean_abs_shap": 0.290957510471344
+        },
+        {
+            "rank": 2,
+            "feature": "Kharif_Yield_Hist_Mean",
+            "mean_abs_shap": 0.15881896018981934
+        },
+        {
+            "rank": 3,
+            "feature": "District_mapped",
+            "mean_abs_shap": 0.12130340188741684
+        },
+        {
+            "rank": 4,
+            "feature": "Kharif_Yield_Lag2",
+            "mean_abs_shap": 0.1149335503578186
+        },
+        {
+            "rank": 5,
+            "feature": "Kharif_Yield_Lag3",
+            "mean_abs_shap": 0.07304613292217255
+        },
+        {
+            "rank": 6,
+            "feature": "Year",
+            "mean_abs_shap": 0.04233720898628235
+        },
+        {
+            "rank": 7,
+            "feature": "State",
+            "mean_abs_shap": 0.026765283197164536
+        },
+        {
+            "rank": 8,
+            "feature": "Kharif_Yield_Spatial_Lag1",
+            "mean_abs_shap": 0.021314755082130432
+        },
+        {
+            "rank": 9,
+            "feature": "Kharif_Yield_Lag1_Anomaly",
+            "mean_abs_shap": 0.01714232750236988
+        },
+        {
+            "rank": 10,
+            "feature": "SoilL1_Aug_Z",
+            "mean_abs_shap": 0.011722687631845474
+        },
+        {
+            "rank": 11,
+            "feature": "Temp_Jun",
+            "mean_abs_shap": 0.010445114225149155
+        },
+        {
+            "rank": 12,
+            "feature": "Kharif_Production_Lag1",
+            "mean_abs_shap": 0.009656812064349651
+        },
+        {
+            "rank": 13,
+            "feature": "Precip_Sep_Anomaly",
+            "mean_abs_shap": 0.008909199386835098
+        },
+        {
+            "rank": 14,
+            "feature": "SoilL1_Aug_Anomaly",
+            "mean_abs_shap": 0.007647077552974224
+        },
+        {
+            "rank": 15,
+            "feature": "Precip_Jul_Anomaly",
+            "mean_abs_shap": 0.007586977444589138
+        },
+        {
+            "rank": 16,
+            "feature": "Precip_Jun_Z",
+            "mean_abs_shap": 0.007525680586695671
+        },
+        {
+            "rank": 17,
+            "feature": "Precip_Sep_Z",
+            "mean_abs_shap": 0.006880283821374178
+        },
+        {
+            "rank": 18,
+            "feature": "Temp_Oct_Z",
+            "mean_abs_shap": 0.0068016392178833485
+        },
+        {
+            "rank": 19,
+            "feature": "Temp_Sep_Z",
+            "mean_abs_shap": 0.006727093830704689
+        },
+        {
+            "rank": 20,
+            "feature": "SoilL1_Sep_Z",
+            "mean_abs_shap": 0.006531381048262119
+        },
+        {
+            "rank": 21,
+            "feature": "NDVI_Sep_Anomaly",
+            "mean_abs_shap": 0.006339767016470432
+        },
+        {
+            "rank": 22,
+            "feature": "CWSI_Jul",
+            "mean_abs_shap": 0.006109698209911585
+        },
+        {
+            "rank": 23,
+            "feature": "Temp_May_Z",
+            "mean_abs_shap": 0.006085566710680723
+        },
+        {
+            "rank": 24,
+            "feature": "Temp_Oct",
+            "mean_abs_shap": 0.005960413254797459
+        },
+        {
+            "rank": 25,
+            "feature": "Soil_Aug_Anomaly",
+            "mean_abs_shap": 0.005924370605498552
+        },
+        {
+            "rank": 26,
+            "feature": "Soil_Aug",
+            "mean_abs_shap": 0.005707443226128817
+        },
+        {
+            "rank": 27,
+            "feature": "Precip_Oct_Anomaly",
+            "mean_abs_shap": 0.005457446910440922
+        },
+        {
+            "rank": 28,
+            "feature": "SoilL1_Jul_Z",
+            "mean_abs_shap": 0.005415853578597307
+        },
+        {
+            "rank": 29,
+            "feature": "NDVI_Sep_Z",
+            "mean_abs_shap": 0.0052556307055056095
+        },
+        {
+            "rank": 30,
+            "feature": "Soil_Sep_Anomaly",
+            "mean_abs_shap": 0.0052429125644266605
+        },
+        {
+            "rank": 31,
+            "feature": "Precip_Oct_Z",
+            "mean_abs_shap": 0.005136427003890276
+        },
+        {
+            "rank": 32,
+            "feature": "Soil_Sep_Z",
+            "mean_abs_shap": 0.004959519021213055
+        },
+        {
+            "rank": 33,
+            "feature": "SoilL1_Oct_Anomaly",
+            "mean_abs_shap": 0.004807769786566496
+        },
+        {
+            "rank": 34,
+            "feature": "EVI_Sep",
+            "mean_abs_shap": 0.004742079880088568
+        },
+        {
+            "rank": 35,
+            "feature": "Temp_May_Anomaly",
+            "mean_abs_shap": 0.004626709036529064
+        },
+        {
+            "rank": 36,
+            "feature": "SoilL1_Oct_Z",
+            "mean_abs_shap": 0.004605222027748823
+        },
+        {
+            "rank": 37,
+            "feature": "Kharif_Area_Lag1",
+            "mean_abs_shap": 0.004445294383913279
+        },
+        {
+            "rank": 38,
+            "feature": "CWSI_Sep",
+            "mean_abs_shap": 0.0044134934432804585
+        },
+        {
+            "rank": 39,
+            "feature": "Precip_Jul_Z",
+            "mean_abs_shap": 0.004409185145050287
+        },
+        {
+            "rank": 40,
+            "feature": "Soil_Oct_Anomaly",
+            "mean_abs_shap": 0.004308849107474089
+        },
+        {
+            "rank": 41,
+            "feature": "Soil_Jul_Z",
+            "mean_abs_shap": 0.004296682775020599
+        },
+        {
+            "rank": 42,
+            "feature": "NDVI_Aug_Anomaly",
+            "mean_abs_shap": 0.0042942240834236145
+        },
+        {
+            "rank": 43,
+            "feature": "EVI_Aug_Z",
+            "mean_abs_shap": 0.004288960248231888
+        },
+        {
+            "rank": 44,
+            "feature": "Precip_Jul",
+            "mean_abs_shap": 0.004208271391689777
+        },
+        {
+            "rank": 45,
+            "feature": "Precip_Oct",
+            "mean_abs_shap": 0.004162836819887161
+        },
+        {
+            "rank": 46,
+            "feature": "CWSI_May",
+            "mean_abs_shap": 0.004152774810791016
+        },
+        {
+            "rank": 47,
+            "feature": "Soil_Aug_Z",
+            "mean_abs_shap": 0.004142283461987972
+        },
+        {
+            "rank": 48,
+            "feature": "SoilL1_Sep_Anomaly",
+            "mean_abs_shap": 0.004095376934856176
+        },
+        {
+            "rank": 49,
+            "feature": "Precip_May",
+            "mean_abs_shap": 0.004033570643514395
+        },
+        {
+            "rank": 50,
+            "feature": "Temp_Aug_Anomaly",
+            "mean_abs_shap": 0.004002842120826244
+        },
+        {
+            "rank": 51,
+            "feature": "Temp_May",
+            "mean_abs_shap": 0.0038511294405907393
+        },
+        {
+            "rank": 52,
+            "feature": "EVI_Sep_Z",
+            "mean_abs_shap": 0.003686420852318406
+        },
+        {
+            "rank": 53,
+            "feature": "Temp_Jul_Z",
+            "mean_abs_shap": 0.003673798404633999
+        },
+        {
+            "rank": 54,
+            "feature": "Soil_Jul_Anomaly",
+            "mean_abs_shap": 0.0036231703124940395
+        },
+        {
+            "rank": 55,
+            "feature": "Soil_Oct_Z",
+            "mean_abs_shap": 0.003617785405367613
+        },
+        {
+            "rank": 56,
+            "feature": "Precip_Sep",
+            "mean_abs_shap": 0.0035046034026890993
+        },
+        {
+            "rank": 57,
+            "feature": "EVI_Aug",
+            "mean_abs_shap": 0.003483397187665105
+        },
+        {
+            "rank": 58,
+            "feature": "SoilL1_May_Z",
+            "mean_abs_shap": 0.00343623966909945
+        },
+        {
+            "rank": 59,
+            "feature": "Soil_Jul",
+            "mean_abs_shap": 0.0034077302552759647
+        },
+        {
+            "rank": 60,
+            "feature": "Temp_Jun_Anomaly",
+            "mean_abs_shap": 0.0032839535269886255
+        },
+        {
+            "rank": 61,
+            "feature": "NDVI_Jul_Z",
+            "mean_abs_shap": 0.003190223826095462
+        },
+        {
+            "rank": 62,
+            "feature": "Post2019",
+            "mean_abs_shap": 0.0031681812833994627
+        },
+        {
+            "rank": 63,
+            "feature": "SoilL1_Jun_Z",
+            "mean_abs_shap": 0.003125373274087906
+        },
+        {
+            "rank": 64,
+            "feature": "EVI_Sep_Anomaly",
+            "mean_abs_shap": 0.0031188831198960543
+        },
+        {
+            "rank": 65,
+            "feature": "SoilL1_Oct",
+            "mean_abs_shap": 0.003091363934800029
+        },
+        {
+            "rank": 66,
+            "feature": "SoilL1_Jul_Anomaly",
+            "mean_abs_shap": 0.003075242741033435
+        },
+        {
+            "rank": 67,
+            "feature": "CWSI_Aug",
+            "mean_abs_shap": 0.0030547704081982374
+        },
+        {
+            "rank": 68,
+            "feature": "Precip_May_Anomaly",
+            "mean_abs_shap": 0.0030385334976017475
+        },
+        {
+            "rank": 69,
+            "feature": "CWSI_Oct",
+            "mean_abs_shap": 0.002982325153425336
+        },
+        {
+            "rank": 70,
+            "feature": "Temp_Aug_Z",
+            "mean_abs_shap": 0.002981315366923809
+        },
+        {
+            "rank": 71,
+            "feature": "Temp_Sep_Anomaly",
+            "mean_abs_shap": 0.0029524576384574175
+        },
+        {
+            "rank": 72,
+            "feature": "Precip_Jun_Anomaly",
+            "mean_abs_shap": 0.0029378095641732216
+        },
+        {
+            "rank": 73,
+            "feature": "Precip_Aug_Z",
+            "mean_abs_shap": 0.0029000448994338512
+        },
+        {
+            "rank": 74,
+            "feature": "Temp_Oct_Anomaly",
+            "mean_abs_shap": 0.0028937775641679764
+        },
+        {
+            "rank": 75,
+            "feature": "NDVI_Aug_Z",
+            "mean_abs_shap": 0.0028894669376313686
+        },
+        {
+            "rank": 76,
+            "feature": "EVI_Jun",
+            "mean_abs_shap": 0.0027206353843212128
+        },
+        {
+            "rank": 77,
+            "feature": "Precip_Aug",
+            "mean_abs_shap": 0.0025950525887310505
+        },
+        {
+            "rank": 78,
+            "feature": "Temp_Jun_Z",
+            "mean_abs_shap": 0.002555235056206584
+        },
+        {
+            "rank": 79,
+            "feature": "NDVI_Jul",
+            "mean_abs_shap": 0.00255139684304595
+        },
+        {
+            "rank": 80,
+            "feature": "Temp_Aug",
+            "mean_abs_shap": 0.002545050112530589
+        },
+        {
+            "rank": 81,
+            "feature": "Soil_Sep",
+            "mean_abs_shap": 0.0025187996216118336
+        },
+        {
+            "rank": 82,
+            "feature": "NDVI_Aug",
+            "mean_abs_shap": 0.0024773378390818834
+        },
+        {
+            "rank": 83,
+            "feature": "NDVI_Sep",
+            "mean_abs_shap": 0.002455144189298153
+        },
+        {
+            "rank": 84,
+            "feature": "Soil_May_Anomaly",
+            "mean_abs_shap": 0.002433918649330735
+        },
+        {
+            "rank": 85,
+            "feature": "Precip_Aug_Anomaly",
+            "mean_abs_shap": 0.002425252692773938
+        },
+        {
+            "rank": 86,
+            "feature": "NDVI_Jun_Anomaly",
+            "mean_abs_shap": 0.0023814181331545115
+        },
+        {
+            "rank": 87,
+            "feature": "Temp_Jul_Anomaly",
+            "mean_abs_shap": 0.0022825708147138357
+        },
+        {
+            "rank": 88,
+            "feature": "Precip_Jun",
+            "mean_abs_shap": 0.002282456262037158
+        },
+        {
+            "rank": 89,
+            "feature": "SoilL1_Aug",
+            "mean_abs_shap": 0.0022670321632176638
+        },
+        {
+            "rank": 90,
+            "feature": "Soil_May_Z",
+            "mean_abs_shap": 0.002226470038294792
+        },
+        {
+            "rank": 91,
+            "feature": "SoilL1_May_Anomaly",
+            "mean_abs_shap": 0.00222055334597826
+        },
+        {
+            "rank": 92,
+            "feature": "EVI_Jun_Z",
+            "mean_abs_shap": 0.0019861760083585978
+        },
+        {
+            "rank": 93,
+            "feature": "EVI_Jul_Anomaly",
+            "mean_abs_shap": 0.001959902001544833
+        },
+        {
+            "rank": 94,
+            "feature": "Soil_Oct",
+            "mean_abs_shap": 0.0019245757721364498
+        },
+        {
+            "rank": 95,
+            "feature": "Soil_Jun",
+            "mean_abs_shap": 0.0019108904525637627
+        },
+        {
+            "rank": 96,
+            "feature": "NDVI_Jun",
+            "mean_abs_shap": 0.0019101318903267384
+        },
+        {
+            "rank": 97,
+            "feature": "NDVI_Jun_Z",
+            "mean_abs_shap": 0.0018920727306976914
+        },
+        {
+            "rank": 98,
+            "feature": "Soil_Jun_Anomaly",
+            "mean_abs_shap": 0.0018390545155853033
+        },
+        {
+            "rank": 99,
+            "feature": "Soil_Jun_Z",
+            "mean_abs_shap": 0.0018121171742677689
+        },
+        {
+            "rank": 100,
+            "feature": "Temp_Jul",
+            "mean_abs_shap": 0.0018056267872452736
+        },
+        {
+            "rank": 101,
+            "feature": "NDVI_Jul_Anomaly",
+            "mean_abs_shap": 0.0017982093850150704
+        },
+        {
+            "rank": 102,
+            "feature": "Precip_May_Z",
+            "mean_abs_shap": 0.00178253510966897
+        },
+        {
+            "rank": 103,
+            "feature": "EVI_Aug_Anomaly",
+            "mean_abs_shap": 0.001734607620164752
+        },
+        {
+            "rank": 104,
+            "feature": "SoilL1_Jun",
+            "mean_abs_shap": 0.0017211753875017166
+        },
+        {
+            "rank": 105,
+            "feature": "SoilL1_Jun_Anomaly",
+            "mean_abs_shap": 0.0016596803907305002
+        },
+        {
+            "rank": 106,
+            "feature": "Temp_Sep",
+            "mean_abs_shap": 0.0016103595262393355
+        },
+        {
+            "rank": 107,
+            "feature": "SoilL1_May",
+            "mean_abs_shap": 0.0015553785488009453
+        },
+        {
+            "rank": 108,
+            "feature": "CWSI_Jun",
+            "mean_abs_shap": 0.0014893044717609882
+        },
+        {
+            "rank": 109,
+            "feature": "EVI_Jul",
+            "mean_abs_shap": 0.0014428914291784167
+        },
+        {
+            "rank": 110,
+            "feature": "SoilL1_Sep",
+            "mean_abs_shap": 0.0014317329041659832
+        },
+        {
+            "rank": 111,
+            "feature": "SoilL1_Jul",
+            "mean_abs_shap": 0.0014102966524660587
+        },
+        {
+            "rank": 112,
+            "feature": "EVI_Jun_Anomaly",
+            "mean_abs_shap": 0.0013540828367695212
+        },
+        {
+            "rank": 113,
+            "feature": "Soil_May",
+            "mean_abs_shap": 0.0012802028795704246
+        },
+        {
+            "rank": 114,
+            "feature": "EVI_Jul_Z",
+            "mean_abs_shap": 0.0012771572219207883
+        }
+    ]
+}

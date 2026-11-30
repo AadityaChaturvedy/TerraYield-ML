@@ -107,7 +107,26 @@ def load_and_preprocess(
         return row["District"]
 
     df["District_mapped"] = df.apply(map_district, axis=1)
+
+    # Defensive deduplication for unaggregated external inputs so .shift(1) never leaks same-year targets
+    if df.duplicated(subset=["State", "District_mapped", "Year"]).any():
+        seasons = ["Rabi", "Kharif", "Autumn", "Winter", "Summer", "Year"]
+        ext_cols = [f"{s}_{v}" for s in seasons for v in ("Area", "Production") if f"{s}_{v}" in df.columns]
+        agg_dict = {col: lambda x: x.sum(min_count=1) for col in ext_cols}
+        if "Crop_Name" in df.columns:
+            agg_dict["Crop_Name"] = "first"
+        df = df.groupby(["State", "District_mapped", "Year"], as_index=False).agg(agg_dict)
+        df["District"] = df["District_mapped"]
+        for s in seasons:
+            ac, pc, yc = f"{s}_Area", f"{s}_Production", f"{s}_Yield"
+            if ac in df.columns and pc in df.columns:
+                df[yc] = np.where((df[ac] > 0) & df[pc].notna(), df[pc] / df[ac], np.nan)
+        df[target_col] = df[target_col].clip(upper=max_clip)
+
     df = df.sort_values(by=["State", "District_mapped", "Year"]).reset_index(drop=True)
+    assert not df.duplicated(subset=["State", "District_mapped", "Year"]).any(), (
+        "Duplicate (State, District_mapped, Year) rows detected — would leak Lag1!"
+    )
 
     # 6. Temporal yield lags
     df[f"{target_col}_Lag1"] = df.groupby(["State", "District_mapped"])[target_col].shift(1)
@@ -115,15 +134,11 @@ def load_and_preprocess(
     if include_lag3:
         df[f"{target_col}_Lag3"] = df.groupby(["State", "District_mapped"])[target_col].shift(3)
 
-    # 7. Expanding historical mean yield per district (Anti-Leakage)
+    # 7. Expanding historical mean yield per district (Anti-Leakage, vectorized for pandas 3.0)
     hist_mean_col = f"{target_col}_Hist_Mean"
-    
-    def calc_expanding_mean(group):
-        group = group.sort_values('Year')
-        # ponytail: first year is NaN by design (no prior data); dropped downstream
-        return group[target_col].shift(1).expanding().mean()
-
-    df[hist_mean_col] = df.groupby(['State', 'District_mapped'], group_keys=False).apply(calc_expanding_mean)
+    df[hist_mean_col] = df.groupby(["State", "District_mapped"])[target_col].transform(
+        lambda s: s.shift(1).expanding().mean()
+    )
 
     # 8. Yield anomaly (deviation from historical mean)
     df[f"{target_col}_Lag1_Anomaly"] = df[f"{target_col}_Lag1"] - df[hist_mean_col]
@@ -254,20 +269,12 @@ def load_and_preprocess(
                     pass
 
         df_climate_long = pd.DataFrame(climate_records)
-        df = pd.merge(df, df_climate_long, on=["State", "District_mapped", "Year"], how="left")
 
-        # Drop rows missing core climate/remote sensing data dynamically
-        check_cols = []
-        for m in month_labels:
-            check_cols.extend([f"Precip_{m}", f"Temp_{m}", f"Soil_{m}"])
-        if season_prefix.lower() == "kharif":
-            for m in profile.get("core_months", []):
-                check_cols.append(f"NDVI_{m}")
-                check_cols.append(f"EVI_{m}")
-        check_cols = [c for c in check_cols if c in df.columns]
-        df.dropna(subset=check_cols, inplace=True)
+        # 14. Calculate strictly causal expanding climate anomalies and standardized z-scores
+        # on the full climate panel BEFORE merging with yield rows so sparse/late-starting yield
+        # series still use true historical climate statistics and never emit NaN anomalies.
+        df_climate_long = df_climate_long.sort_values(by=["State", "District_mapped", "Year"]).reset_index(drop=True)
 
-        # 14. Calculate expanding climate anomalies and standardized z-scores
         all_monthly_cols = []
         for var in ["Precip", "Temp", "Soil"]:
             for m in month_labels:
@@ -279,46 +286,56 @@ def load_and_preprocess(
             for m in profile.get("core_months", []):
                 all_monthly_cols.append(f"{var}_{m}")
 
-        all_monthly_cols = [c for c in all_monthly_cols if c in df.columns]
+        all_monthly_cols = [c for c in all_monthly_cols if c in df_climate_long.columns]
+        clim_grp = df_climate_long.groupby(["State", "District_mapped"])
         new_cols_dict = {}
-        
-        def calc_expanding_mean(g, col):
-            g = g.sort_values('Year')
-            # ponytail: first year NaN by design (no prior data); anomaly will be NaN, dropped downstream
-            return g[col].shift(1).expanding().mean()
-
-        def calc_expanding_std(g, col):
-            g = g.sort_values('Year')
-            res = g[col].shift(1).expanding().std()
-            # ponytail: first year has no std (NaN); second year has 1 sample (NaN std).
-            # Fill those with 1.0 to avoid division by zero in Z-score, but do NOT impute expanding mean.
-            return res.fillna(1.0).replace(0.0, 1.0)
 
         for col in all_monthly_cols:
-            hist_mean_col_name = f'{col}_Hist_Mean'
-            hist_std_col_name = f'{col}_Hist_Std'
-            anomaly_col_name = f'{col}_Anomaly'
-            z_score_col_name = f'{col}_Z'
-            
-            new_cols_dict[hist_mean_col_name] = df.groupby(['State', 'District_mapped'], group_keys=False).apply(calc_expanding_mean, col=col)
-            new_cols_dict[hist_std_col_name] = df.groupby(['State', 'District_mapped'], group_keys=False).apply(calc_expanding_std, col=col)
-            
-            new_cols_dict[anomaly_col_name] = df[col] - new_cols_dict[hist_mean_col_name]
-            new_cols_dict[z_score_col_name] = new_cols_dict[anomaly_col_name] / (new_cols_dict[hist_std_col_name] + 1e-5)
+            hist_mean_col_name = f"{col}_Hist_Mean"
+            hist_std_col_name = f"{col}_Hist_Std"
+            anomaly_col_name = f"{col}_Anomaly"
+            z_score_col_name = f"{col}_Z"
+
+            hist_mean = clim_grp[col].transform(lambda s: s.shift(1).expanding().mean())
+            hist_std = (
+                clim_grp[col]
+                .transform(lambda s: s.shift(1).expanding().std())
+                .fillna(1.0)
+                .replace(0.0, 1.0)
+            )
+            anomaly = df_climate_long[col] - hist_mean
+            z_score = anomaly / (hist_std + 1e-5)
+
+            new_cols_dict[hist_mean_col_name] = hist_mean
+            new_cols_dict[hist_std_col_name] = hist_std
+            new_cols_dict[anomaly_col_name] = anomaly
+            new_cols_dict[z_score_col_name] = z_score
 
         # 14b. Combined Crop Water Stress Index (CWSI) proxy per month
         for m in month_labels:
             t_col = f"Temp_{m}_Z"
             p_col = f"Precip_{m}_Z"
             s_col = f"Soil_{m}_Z"
-            
-            # Since these are newly added, they are in new_cols_dict
             if t_col in new_cols_dict and p_col in new_cols_dict and s_col in new_cols_dict:
                 new_cols_dict[f"CWSI_{m}"] = new_cols_dict[t_col] - (new_cols_dict[p_col] + new_cols_dict[s_col])
-                
-        # Concatenate all new columns at once to prevent Pandas fragmentation warnings
+
         if new_cols_dict:
-            df = pd.concat([df, pd.DataFrame(new_cols_dict)], axis=1)
+            df_climate_long = pd.concat([df_climate_long, pd.DataFrame(new_cols_dict)], axis=1)
+
+        df = pd.merge(df, df_climate_long, on=["State", "District_mapped", "Year"], how="left")
+
+        # Drop rows missing core climate, remote sensing, or engineered anomaly/Z/CWSI features
+        check_cols = []
+        for m in month_labels:
+            check_cols.extend([f"Precip_{m}", f"Temp_{m}", f"Soil_{m}"])
+            if include_soil_l1:
+                check_cols.append(f"SoilL1_{m}")
+        if season_prefix.lower() == "kharif":
+            for m in profile.get("core_months", []):
+                check_cols.extend([f"NDVI_{m}", f"EVI_{m}"])
+        check_cols.extend(new_cols_dict.keys())
+        check_cols = [c for c in check_cols if c in df.columns]
+        df.dropna(subset=check_cols, inplace=True)
 
         # 14c. Dynamic Phenology Alignment (for Kharif crops with NDVI)
         ndvi_cols = [f"NDVI_{m}" for m in ["Jun", "Jul", "Aug", "Sep"]]

@@ -6,7 +6,7 @@
 
 ## Abstract
 
-District-level crop yield estimation in India is constrained by two persistent data challenges: administrative boundary instability, with over 120 new districts created between 1997 and 2022, and the misalignment of climate and satellite predictors with these shifting administrative units. We present a harmonized, analysis-ready panel dataset that resolves both issues, combining Directorate of Economics and Statistics (DESAgri) crop yield records for 15 major crops with monthly ERA5-Land reanalysis, CHIRPS precipitation, and MODIS vegetation indices, aggregated to a consistent set of 666 Indian districts over a 26-year period. Historical district splits and renames were reconciled to stable administrative boundaries using an area-weighted cropland allocation procedure, and all climate variables were cropland-masked using MODIS land-cover classification to isolate agriculturally relevant signals. The dataset is released with a fully documented boundary crosswalk, a data dictionary, and validation evidence confirming key-matching integrity and baseline predictive usability, intended to support reproducible research in agricultural remote sensing, climate risk modeling, and crop yield hindcasting/nowcasting for India.
+District-level crop yield estimation in India is constrained by two persistent data challenges: administrative boundary instability, with over 120 new districts created between 1997 and 2022, and the misalignment of climate and satellite predictors with these shifting administrative units. We present a harmonized, analysis-ready panel dataset that resolves both issues, combining Directorate of Economics and Statistics (DESAgri) crop yield records for 15 major crops with monthly ERA5-Land reanalysis, CHIRPS precipitation, and MODIS vegetation indices, aggregated to a consistent set of 666 Indian districts over a 26-year period. Historical district splits and renames were reconciled to stable parent boundaries using new-to-old geometric polygon intersection area weighting, and temperature and precipitation variables were cropland-masked using annual MODIS land-cover classification (2001–2022, with the 2001 layer used as fallback for 1997–2000) to isolate agriculturally relevant signals (soil moisture and MODIS vegetation indices were extracted as unmasked district-polygon means). The dataset is released with a fully documented boundary crosswalk, a data dictionary, and validation evidence confirming key-matching integrity and baseline predictive usability, intended to support reproducible research in agricultural remote sensing, climate risk modeling, and crop yield hindcasting/nowcasting for India.
 
 ---
 
@@ -17,7 +17,7 @@ Accurate and localized crop yield data is essential for food security monitoring
 1. **Administrative boundary changes.** Over 120 new districts were carved out of older parent districts between 1997 and 2022, creating sharp artificial discontinuities in area and production time series that are frequently mishandled or ignored in downstream analyses.
 2. **Missing spatial-temporal alignment.** Environmental predictors — reanalysis weather and satellite vegetation indices — are rarely aggregated to match the shifting administrative boundaries of the underlying crop reporting units, producing spatial mismatches that degrade both descriptive and predictive analysis.
 
-The TerraYield-ML dataset resolves these challenges by providing a harmonized, district-level spatio-temporal crop yield panel matched with monthly-aggregated climatological variables for 666 districts in India across 26 years (1997–2022). Historical district splits were reconciled to stable parent boundaries using area-weighted cropland pixel allocation. Climatological variables were spatially aggregated using Google Earth Engine (GEE) and masked with MODIS cropland layers to filter out non-agricultural signal. The result is a clean, ready-to-use, publicly documented dataset designed to support agricultural hindcasting and nowcasting research, and more broadly any study requiring a stable long-run administrative panel for India.
+The TerraYield-ML dataset resolves these challenges by providing a harmonized, district-level spatio-temporal crop yield panel matched with monthly-aggregated climatological variables for 666 districts in India across 26 years (1997–2022). Post-split districts were reconciled to stable historical parent boundaries using normalized geometric polygon intersection area weights. Meteorological variables were spatially aggregated using Google Earth Engine (GEE), with temperature and precipitation cropland-masked via annual MODIS MCD12Q1 layers (2001–2022, 2001 fallback for 1997–2000) and soil moisture and MODIS NDVI/EVI extracted as unmasked district means. The result is a clean, ready-to-use, publicly documented dataset designed to support agricultural hindcasting and nowcasting research, and more broadly any study requiring a stable long-run administrative panel for India.
 
 This dataset was developed as part of the TerraYield modeling framework (Chaturvedy & Gururajan, in preparation), which uses this panel to benchmark district-level yield prediction under anti-leakage chronological validation. This Data Descriptor documents the underlying panel independently and in full, including the complete boundary harmonization crosswalk and validation evidence not previously disclosed in that companion work, to support reuse by the broader research community beyond the original modeling application.
 
@@ -55,9 +55,11 @@ The data integration pipeline consists of three components: agricultural yield c
 
 Crop area, production, and yield records were collected from the DESAgri APY portal for 15 major crops: rice, wheat, maize, groundnut, soyabean, cotton (lint), arhar (pigeon pea/tur), potato, onion, tobacco, sugarcane, banana, ginger, turmeric, and coconut.
 
-Because new districts were continuously created throughout the study period, all district identifiers were mapped to a stable set of administrative boundaries using a curated transition weights matrix. Where a district split occurred, its crop area and production were reallocated to the historical parent unit using area-weighted cropland overlap. Yield was recomputed as Yield = Production / Area following reallocation, rather than reallocating the yield figure directly, to preserve internal consistency between the three reported quantities. Extreme yield values, arising from administrative reporting errors, were clipped at crop-specific physically plausible thresholds (e.g., 10.0 t/ha for rice and wheat; 250.0 t/ha for sugarcane); the full threshold table is provided in the data dictionary.
+In the raw DESAgri exports, `-1.0` sentinels mark missing observations and autumn columns appear under the legacy typo `Autum_*`. The ingestion script (`data_ingestion/apply_weights_to_exports.py`) first normalizes column names (`Autum_*` to `Autumn_*`) and replaces `-1.0` with `NaN`. Because new districts were carved out across the 1997–2022 period, all district identifiers are resolved onto the 666 canonical GADM parent boundaries (`NAME_1`, `NAME_2`) using curated spelling/rename overrides (`RAW_DISTRICT_OVERRIDES`) and area weights (`weight_new_to_old`) from `clean_india_district_conversion_weights.csv` (post-2021 splits are assigned to their historical GADM parent district).
 
-The final district-name harmonization pass (documented in full in `district_name_mappings.csv`, Section 3.3) additionally resolves spelling inconsistencies between the yield records and the independently-sourced climate/GEE district boundary layer, which were not always identical even for districts with no administrative history of change.
+Extensive quantities (`Area`, `Production`) are multiplied by their reallocation weight and summed per `(Crop_Name, State, District, Year)` (`min_count=1`), yielding strictly unique `(State, District, Year)` rows while conserving 100.00% of crop area and production. `Yield` is recomputed as `Production / Valid_Area`, where `Valid_Area` counts only records with non-null `Production` so partially missing rows do not dilute yield while preserving full area totals. Finally, `data_ingestion/clean_crop_data.py` converts coconut production and yield from single nuts to thousand nuts (and thousand nuts/ha), invalidates reporting spikes exceeding crop-specific `YIELD_THRESHOLDS` in `src/config.py` (e.g., `10.0` t/ha for rice and wheat, `8.0` t/ha for arhar, `15.0` t/ha for cotton lint, `250.0` t/ha for sugarcane), and drops completely empty seasonal columns.
+
+The boundary crosswalk (`data/processed/district_name_mappings.csv`, Section 3.3) records every non-identity state/district normalization and fractional reallocation weight applied across the 15 raw crop exports.
 
 ### 2.2. Google Earth Engine Climate Ingestion
 
@@ -68,7 +70,7 @@ Climate and remote sensing predictors were extracted over Google Earth Engine (G
 - **Soil moisture**: Volumetric soil water content for Layer 1 (0–7 cm) and Layer 2 (7–28 cm), extracted from ERA5-Land.
 - **Vegetation indices**: NDVI and EVI bands aggregated from the MODIS MOD13A1 (v061) 16-day composite product at 500 m resolution, scaled by the standard MODIS factor of 10⁻⁴.
 
-To isolate agriculturally relevant weather signal, a spatial cropland mask was applied using the annual MODIS MCD12Q1 (v061) land cover product. Only pixels classified as Croplands (IGBP Class 12) or Cropland/Natural Vegetation Mosaics (IGBP Class 14) in the corresponding year were included in the district-level spatial means, ensuring the reported values reflect conditions over agricultural land rather than urban, forested, or barren terrain.
+To isolate agriculturally relevant weather signal for temperature and precipitation (`data_ingestion/gee_climate_extraction.py`), a spatial cropland mask was applied using the annual MODIS MCD12Q1 (v061) land cover product (2001–2022, with the 2001 layer used as a fallback for 1997–2000). Only pixels classified as Croplands (IGBP Class 12) or Cropland/Natural Vegetation Mosaics (IGBP Class 14) were included in the temperature and precipitation district means (exported jointly at a 5,566 m reduction scale). Soil moisture (`add_soil_moisture.py`, 9 km scale) and MODIS vegetation indices (`add_modis_ndvi.py`, 10 km scale) were extracted separately as unmasked district-polygon means. District geometries were simplified at a 0.01° tolerance in GEE to meet API payload limits.
 
 Vegetation index data for the pre-MODIS era (1997–1999, before MODIS sensor availability from February 2000) were backfilled using the district-level climatological average computed from the observed 2000–2022 record. This period should be treated by users as a synthetic baseline rather than an independent satellite observation, and is flagged accordingly (see Usage Notes, Section 5).
 
@@ -100,14 +102,12 @@ The wide-format file `district_climate_data_1997_2022.csv` contains monthly clim
 
 ### 3.3. Boundary Crosswalk CSV
 
-The file `district_name_mappings.csv` documents the full harmonization ruleset (102 entries):
+The file `data/processed/district_name_mappings.csv` documents every non-identity boundary mapping and spelling reconciliation applied across all 15 raw crop files (242 entries):
 
-- `raw_name`: The original district name string as it appears in the source yield files.
-- `harmonized_name`: The canonical name used consistently across the yield and climate datasets in this release.
-- `state`: The enclosing state or union territory.
-- `mapping_type`: Classification of the boundary adjustment — `spelling variant`, `rename`, or `split`. Merges do not exist as a separate category, and are instead handled by reallocating the split child records back into their respective historical parent.
-- `parent_district`: For split-type entries, the parent district to which crop statistics were reallocated.
-- `notes`: Specific local administrative reorganization context (e.g., date and legislative basis of the boundary change, where known).
+- `raw_state`, `raw_district`: Original state and district strings as they appear in the raw DESAgri yield exports.
+- `harmonized_state`, `harmonized_district`: Canonical administrative keys matching `NAME_1` and `NAME_2` in `district_climate_data_1997_2022.csv` and `district_neighbors.json`.
+- `weight`: Area reallocation weight (`1.0` for 1:1 renames, spelling variants, and single-parent splits; fractional `weight_new_to_old` summing to `1.0` per split district for multi-parent splits).
+- `mapping_source`: Resolution path applied — `override_canonical` (96 entries), `area_weight` (81 entries), `case_normalization` (53 entries), or `override_then_area_weight` (12 entries).
 
 ### 3.4. Data Dictionary
 
@@ -119,46 +119,42 @@ The file `district_name_mappings.csv` documents the full harmonization ruleset (
 
 ### 4.1. Key Harmonization Validation
 
-To verify boundary mapping correctness, we matched every distinct (State, District) key in the yield datasets against the climate panel's district keys. Prior to the harmonization pass, direct merges using raw district names resulted in match rates between 70.38% and 87.28% depending on the crop, due to unreconciled splits, renames, and spelling inconsistencies between the two independently-sourced datasets. Following harmonization, a plain inner join on `State` and `District` achieves a 100.00% match rate with zero unmatched rows across all 15 crop files.
+To verify boundary mapping correctness, every distinct `(State, District)` key in the yield datasets was matched against the climate panel (`district_climate_data_1997_2022.csv`) and spatial adjacency graph (`district_neighbors.json`). Prior to harmonization, direct merges using raw district names achieved row match rates between 76.72% (`coconut`) and 87.61% (`tobacco`) due to unreconciled splits, renames, state reorganizations, and spelling variants. Following harmonization, inner joins on `State` and `District` achieve a 100.00% match rate against both the climate panel and neighbor graph across all 15 crop files.
 
-Row-count integrity was separately verified: total row counts for each yield file are identical before and after the harmonization pass (e.g., 14,990 rows for the rice file in both cases), confirming that no records were lost, duplicated, or double-counted during district reallocation.
+Mass conservation and key uniqueness were verified programmatically after aggregation (`results/pipeline_audit.json`). Reallocating split districts back to canonical parent boundaries consolidates split district-year rows (for example, rice consolidates from 15,211 raw rows across 730 raw district keys to 14,898 harmonized rows across 649 canonical district keys), leaving zero duplicate `(State, District, Year)` records and conserving 100.00% of reported crop area and production (maximum relative conservation error $\le 2.20 \times 10^{-16}$ across all 15 crops).
 
-Spot checks on individual newly-mapped districts confirm the merged data is physically sensible, not merely key-matched. For example, Leh (Jammu & Kashmir), mapped to the canonical name "Leh (Ladakh)" to align with the climate dataset's post-2019 administrative naming, merges successfully and returns a June mean temperature of −4.75 °C for 2010 — consistent with its high-altitude cold-desert climate. Bajali and Majuli (Assam), both newly created districts reallocated to their historical parents (Barpeta and Jorhat respectively), similarly return non-null, plausible precipitation and temperature values after merging. The Leh mapping was additionally cross-verified for consistency against the independent `clean_india_district_conversion_weights.csv` boundary-weighting table and the `district_neighbors.json` spatial adjacency structure, both of which use the identical canonical naming.
+Spot checks on newly mapped districts confirm the joined climate fields match physical geography. For example, `Leh ladakh` (mapped from Jammu & Kashmir and Ladakh to the canonical `Leh (Ladakh)` key) returns a June 2010 mean temperature of −4.75 °C, consistent with its high-altitude cold-desert climate. `Biswanath` and `Majuli` (Assam), districts carved out of `Sonitpur` and `Jorhat` in 2015–2016, are reallocated to their historical parents and inherit matching climate and adjacency keys verified against `clean_india_district_conversion_weights.csv` and `district_neighbors.json`.
 
 ### 4.2. Dataset Usability Validation
 
-As a basic usability check — confirming the joined dataset supports standard downstream modeling rather than reproducing any specific scientific finding — a single gradient-boosted regression model (CatBoost, default hyperparameters, no tuning) was trained on the harmonized Kharif rice panel using an out-of-time chronological train/test split. The model achieves R² = 0.78 (RMSE ≈ 0.43 t/ha), indicating that the joined climate, satellite, and yield fields carry a coherent, learnable predictive relationship consistent with published district-level yield modeling benchmarks for India. This check is intended solely to confirm dataset integrity and usability; detailed model benchmarking, validation-scheme comparisons, and feature engineering are outside the scope of this Data Descriptor and are addressed in the companion modeling study (Chaturvedy & Gururajan, in preparation).
+As a usability check confirming that the joined dataset supports downstream modeling, Gradient Boosted Decision Trees were evaluated on the harmonized Kharif rice panel (`n = 9,030` district-years, 2000–2022, 114 features) under three out-of-time chronological folds (test windows 2017–2018, 2019–2020, and 2021–2022; `results/train_crop_kharif_rice.json`). CatBoost achieves sample mean $R^2 = 0.744 \pm 0.045$ ($\text{RMSE} = 0.463\text{ t/ha}$), and the Weighted Ensemble (80% CatBoost / 10% XGBoost / 10% LightGBM) achieves $R^2 = 0.745 \pm 0.044$ ($\text{RMSE} = 0.463\text{ t/ha}$). Detailed multi-crop benchmarking, ablations, and validation comparisons are documented in `README.md` and the companion modeling manuscript (Chaturvedy & Gururajan, in preparation).
 
 ### 4.3. Sentinel and Missing-Value Handling Validation
 
-The original source files encoded missing values using a `-1.0` sentinel. Because all physical quantities in the yield files (area, production, yield) are non-negative by definition, an assertion check was used to confirm that all remaining numerical values in the cleaned files are ≥ 0, verifying that the sentinel-replacement pass (converting `-1.0` to empty/NaN) did not inadvertently alter any legitimate data value.
+The raw DESAgri exports encoded missing observations with a `-1.0` sentinel. Automated post-cleaning assertions in `data_ingestion/clean_crop_data.py` verify across all 15 harmonized files that zero `-1.0` sentinels remain, zero duplicate `(State, District, Year)` keys exist, and all non-null numerical quantities are non-negative and within crop-specific physical thresholds (`arhar_tur <= 8.0`, `cotton_lint <= 15.0`, `rice <= 10.0`, `wheat <= 10.0`, etc.), logged in `results/pipeline_audit.json`.
 
 ---
 
 ## 5. Usage Notes
 
-- **Merging yield and climate data**: The climate panel is stored in wide format, with each row representing one district and columns representing sequential monthly indices. To join a given crop-year yield record to its corresponding climate variables, users should compute the month index using the formula in Section 3.2, or use the accompanying demo script (`demo_load.py`) as a reference implementation.
-- **Pre-2000 vegetation index caveat**: NDVI/EVI values for 1997–1999 are 
-  climatological backfills, not observed satellite measurements (Section 2.2). 
-  Users conducting time-series or anomaly-based analyses spanning this period 
-  should treat it as a synthetic baseline and may wish to exclude these three 
-  years, or construct their own binary flag (`Year >= 2000`) to distinguish 
-  observed from imputed vegetation index values.
-- **Missing shapefile**: The district boundary shapefile (`india_district_administered.geojson`) used for the original GEE spatial aggregation is not included in this release due to size/licensing considerations. Users wishing to reproduce or extend the raw GEE extraction step will need to source an equivalent harmonized district boundary shapefile independently; the boundary *crosswalk* (district name reconciliation) is fully provided and does not require the shapefile to use.
-- **Recommended validation scheme for downstream modeling**: Users training predictive models on this panel are encouraged to use out-of-time (chronological) validation rather than random k-fold cross-validation, given the panel's structured spatio-temporal dependencies; see the companion modeling paper for a detailed treatment of this issue.
+- **Merging yield and climate data**: The climate panel is stored in wide format, with each row representing one district and columns representing sequential monthly indices. To join a given crop-year yield record to its corresponding climate variables, compute the month index using the formula in Section 3.2, or run `demo_load.py` as a reference implementation.
+- **ERA5-Land island land-sea mask**: In `district_climate_data_1997_2022.csv`, two small coastal/island units — `Diu` (Daman and Diu) and `Lakshadweep` — contain 1,872 `NaN` cells across all 312 months for 2m air temperature and soil moisture because ERA5-Land masks small oceanic islands as sea. Neither unit has crop yield records in the 15 DESAgri crop panels, so inner joins exclude them cleanly.
+- **Pre-2000 vegetation index caveat**: NDVI/EVI values for 1997–1999 are climatological backfills rather than observed satellite measurements (Section 2.2). Analyses spanning this period should treat 1997–1999 vegetation indices as a synthetic baseline or filter/flag records with `Year >= 2000`.
+- **Missing shapefile**: The district boundary shapefile (`india_district_administered.geojson`) used for GEE raster extraction is excluded from this release due to size considerations; simplified district polygons remain embedded in the `.geo` column of `district_climate_data_1997_2022.csv`. Users reproducing raw GEE extraction must supply an equivalent district boundary asset, while downstream tabular merges and boundary crosswalks work directly with the released CSVs.
+- **Recommended validation scheme for downstream modeling**: Predictive modeling on this panel should use chronological out-of-time validation rather than random k-fold cross-validation, which leaks spatial and temporal structure across adjacent districts and years (`0.826` random 5-fold CV vs. `0.745` chronological CV on Kharif rice).
 
 ---
 
 ## 6. Code & Data Availability
 
-The full data ingestion, boundary harmonization, and GEE extraction pipeline is available at https://github.com/AadityaChaturvedy/TerraYield-ML. The specific scripts used to generate this release are:
+The full data ingestion, boundary harmonization, and modeling pipeline is available at https://github.com/AadityaChaturvedy/TerraYield-ML. Key pipeline scripts and audit files include:
 
-- `district_mappings.py` — canonical district mapping ruleset (source for `district_name_mappings.csv`)
-- `data_ingestion/gee_climate_extraction.py` — GEE-based climate and satellite variable extraction (requires user-supplied `GEE_PROJECT` and `GEE_ASSET_ID` environment variables; see repository README)
-- `data_ingestion/apply_weights_to_exports.py` — area-weighted boundary reallocation
-- `scratch/demo_load.py` — minimal reference example for loading and merging 
-  the released dataset (development copy in the source repository; packaged 
-  as `demo_load.py` at the root of this Zenodo release)
+- `data_ingestion/apply_weights_to_exports.py` — DESAgri normalization, area-weighted parent reallocation, and aggregation
+- `data_ingestion/clean_crop_data.py` — coconut unit normalization, `YIELD_THRESHOLDS` outlier clipping, and integrity checks
+- `data_ingestion/gee_climate_extraction.py` — GEE climate and satellite variable extraction (requires user-supplied GCP project and district boundary asset)
+- `src/district_mappings.py` — auxiliary district mapping lookup used in feature loading
+- `demo_load.py` — minimal reference script for loading and merging the released yield and climate panels
+- `results/pipeline_audit.json` — per-crop mass conservation, key-matching, and outlier-clipping audit report
 
 ### Licensing
 - **Code**: All processing and pipeline code is licensed under the open-source **MIT License**.

@@ -5,7 +5,7 @@ This document details the schema, encoding schemes, source datasets, and preproc
 ---
 
 ## 1. Crop Yield CSV Datasets
-Filename pattern: `data/crop_*_season_year_wide_harmonized.csv`
+Filename pattern: `data/processed/crop_*_season_year_wide_harmonized.csv`
 
 ### Column Definitions
 | Column Name | Unit | Source | Description |
@@ -23,7 +23,7 @@ Filename pattern: `data/crop_*_season_year_wide_harmonized.csv`
 *\* Data Licensing Note: All crop yield, area, and production data are sourced from the Directorate of Economics and Statistics (DESAgri), Government of India, and are re-released in this panel under the terms of the Government Open Data License – India (GODL-India).*
 
 ### Outlier Clipping Thresholds
-To remove extreme reporting anomalies (e.g., typos in raw government datasets), yields are clipped at the 99th percentile or the crop-specific maximum threshold (defined in `data_loader.py` and `clean_crop_data.py`):
+To remove extreme reporting anomalies (e.g., data-entry typos in raw government datasets), `clean_crop_data.py` invalidates yields exceeding the crop-specific maximum thresholds defined in `src/config.py` (`YIELD_THRESHOLDS`), and `models.py` additionally clips training targets at the state-specific 99th percentile:
 - **Wheat / Rice / Groundnut / Tobacco**: 10.0 t/ha
 - **Maize / Cotton Lint**: 15.0 t/ha
 - **Turmeric**: 30.0 t/ha
@@ -36,33 +36,30 @@ To remove extreme reporting anomalies (e.g., typos in raw government datasets), 
 ---
 
 ## 2. Standalone Mappings Crosswalk
-Filename: `data/district_name_mappings.csv`
+Filename: `data/processed/district_name_mappings.csv`
 
-Documents the complete alignment between administrative boundaries from the agricultural census (DESAgri) and the climate polygon grid (shapefile).
-- **raw_name**: The original district string in the yield crop files.
-- **harmonized_name**: The canonical district key used in the climate panel dataset.
-- **state**: The state enclosing the district.
-- **mapping_type**: Classification of change: `spelling variant`, `rename`, or `split`.
-- **parent_district**: The parent/historical district enclosing the raw boundary (for splits).
-- **notes**: Background context on the bifurcations or spelling corrections.
+Documents all 242 non-identity district alignments and area-weighted reallocations applied between the raw agricultural census exports (DESAgri) and the 666 canonical climate boundary keys:
+- **raw_state**: Original state or union territory string in the raw yield CSVs.
+- **raw_district**: Original district string in the raw yield CSVs.
+- **harmonized_state**: Canonical state key matching `NAME_1` in the climate panel.
+- **harmonized_district**: Canonical district key matching `NAME_2` in the climate panel.
+- **weight**: Area reallocation weight (`1.0` for 1:1 spelling variants, renames, and single-parent splits; fractional `weight_new_to_old` summing to `1.0` for multi-parent splits).
+- **mapping_source**: Harmonization rule source (`override_canonical`, `area_weight`, `case_normalization`, or `override_then_area_weight`).
 
 ---
 
 ## 3. District Climate Panel Dataset
-Filename: `data/district_climate_data_1997_2022.csv`
+Filename: `data/processed/district_climate_data_1997_2022.csv`
 
-A wide-format panel dataset containing monthly-aggregated climate and remote sensing variables for 666 districts spanning 26 years (1997–2022).
+A wide-format panel dataset containing monthly-aggregated climate and remote sensing variables for 666 districts spanning 26 years (1997–2022). *(Note: `Diu` and `Lakshadweep` contain 1,872 `NaN` cells for 2m air temperature and soil moisture across all 312 months because ERA5-Land treats these small islands as ocean; neither appears in DESAgri crop panels.)*
 
-### Identifier Columns
+### Identifier & Geometry Columns
 
-Unlike the crop yield CSVs, the climate panel uses a different naming 
-convention for its identifier columns, inherited from the underlying GEE 
-boundary shapefile:
+Unlike the crop yield CSVs, the climate panel uses identifier and geometry columns inherited from the GEE boundary export:
 
-- **NAME_1**: State name — equivalent to `State` in the crop yield files.
-- **NAME_2**: Harmonized district name — equivalent to `District` in the crop 
-  yield files. Values are consistent with the `harmonized_name` column in 
-  `district_name_mappings.csv`.
+- **NAME_1**: State name — matches `State` in the crop yield files.
+- **NAME_2**: Harmonized district name — matches `District` in the crop yield files and `harmonized_district` in `district_name_mappings.csv`.
+- **.geo**: GeoJSON geometry string (`588` `Polygon` and `78` `MultiPolygon` entries) for the 666 canonical district polygons.
 
 Users merging this file with the crop yield CSVs should join on 
 `State == NAME_1` and `District == NAME_2` (see `demo_load.py` for a 
@@ -76,7 +73,7 @@ reference implementation).
 - **NDVI / EVI**: Vegetation indices (NDVI/EVI) from **MODIS MOD13A1 (v061)** (Resolution: 500m), scaled by `0.0001` (values range from -0.2 to 1.0). Computed for the June–September calendar window only, across all districts regardless of locally grown crop (not limited to Kharif-cropped areas).
 
 ### Cropland Masking
-All climate and remote sensing variables aggregated within GEE are spatially masked using the **MODIS MCD12Q1 (v061)** land cover dataset. Only pixels classified as Croplands (IGBP Class 12) or Cropland/Natural Vegetation Mosaics (IGBP Class 14) in the corresponding year are included in the district-level spatial mean computation.
+Temperature and precipitation aggregated in `data_ingestion/gee_climate_extraction.py` are spatially masked using the annual **MODIS MCD12Q1 (v061)** land cover dataset (2001–2022, with the 2001 layer used as fallback for 1997–2000). Only pixels classified as Croplands (IGBP Class 12) or Cropland/Natural Vegetation Mosaics (IGBP Class 14) are included in those district means (exported at 5,566 m scale). Soil moisture (`add_soil_moisture.py`, 9 km scale) and MODIS NDVI/EVI (`add_modis_ndvi.py`, 10 km scale) are extracted separately as unmasked district-polygon averages.
 
 ### GEE Month-Indexing Convention
 Climate variables in the wide-format table are prefixed with a monthly sequence number running from `0` through `311` (representing 312 total months between January 1997 and December 2022).

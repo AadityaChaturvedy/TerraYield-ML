@@ -1,0 +1,325 @@
+{
+    "crop_profile": "kharif_rice",
+    "crop_name": "rice",
+    "season": "Kharif",
+    "target_col": "Kharif_Yield",
+    "feature_flags": {
+        "include_district": true,
+        "include_ext_months": true,
+        "include_soil_l1": true,
+        "include_interactions": false,
+        "include_yield_trend": false,
+        "include_lag3": true,
+        "include_phenology": false,
+        "include_sensor_flag": false,
+        "include_yield_lags": true
+    },
+    "n_rows": 9030,
+    "n_districts": 498,
+    "n_features": 114,
+    "features": [
+        "State",
+        "Year",
+        "Post2019",
+        "Kharif_Yield_Lag1",
+        "Kharif_Yield_Lag2",
+        "Kharif_Yield_Hist_Mean",
+        "Kharif_Yield_Lag1_Anomaly",
+        "Kharif_Yield_Spatial_Lag1",
+        "Kharif_Yield_Lag3",
+        "Kharif_Area_Lag1",
+        "Kharif_Production_Lag1",
+        "District_mapped",
+        "Precip_May",
+        "Temp_May",
+        "Soil_May",
+        "SoilL1_May",
+        "Precip_Jun",
+        "Temp_Jun",
+        "Soil_Jun",
+        "SoilL1_Jun",
+        "Precip_Jul",
+        "Temp_Jul",
+        "Soil_Jul",
+        "SoilL1_Jul",
+        "Precip_Aug",
+        "Temp_Aug",
+        "Soil_Aug",
+        "SoilL1_Aug",
+        "Precip_Sep",
+        "Temp_Sep",
+        "Soil_Sep",
+        "SoilL1_Sep",
+        "Precip_Oct",
+        "Temp_Oct",
+        "Soil_Oct",
+        "SoilL1_Oct",
+        "NDVI_Jun",
+        "EVI_Jun",
+        "NDVI_Jul",
+        "EVI_Jul",
+        "NDVI_Aug",
+        "EVI_Aug",
+        "NDVI_Sep",
+        "EVI_Sep",
+        "Precip_May_Anomaly",
+        "Precip_Jun_Anomaly",
+        "Precip_Jul_Anomaly",
+        "Precip_Aug_Anomaly",
+        "Precip_Sep_Anomaly",
+        "Precip_Oct_Anomaly",
+        "Temp_May_Anomaly",
+        "Temp_Jun_Anomaly",
+        "Temp_Jul_Anomaly",
+        "Temp_Aug_Anomaly",
+        "Temp_Sep_Anomaly",
+        "Temp_Oct_Anomaly",
+        "Soil_May_Anomaly",
+        "Soil_Jun_Anomaly",
+        "Soil_Jul_Anomaly",
+        "Soil_Aug_Anomaly",
+        "Soil_Sep_Anomaly",
+        "Soil_Oct_Anomaly",
+        "SoilL1_May_Anomaly",
+        "SoilL1_Jun_Anomaly",
+        "SoilL1_Jul_Anomaly",
+        "SoilL1_Aug_Anomaly",
+        "SoilL1_Sep_Anomaly",
+        "SoilL1_Oct_Anomaly",
+        "NDVI_Jun_Anomaly",
+        "NDVI_Jul_Anomaly",
+        "NDVI_Aug_Anomaly",
+        "NDVI_Sep_Anomaly",
+        "EVI_Jun_Anomaly",
+        "EVI_Jul_Anomaly",
+        "EVI_Aug_Anomaly",
+        "EVI_Sep_Anomaly",
+        "Precip_May_Z",
+        "Precip_Jun_Z",
+        "Precip_Jul_Z",
+        "Precip_Aug_Z",
+        "Precip_Sep_Z",
+        "Precip_Oct_Z",
+        "Temp_May_Z",
+        "Temp_Jun_Z",
+        "Temp_Jul_Z",
+        "Temp_Aug_Z",
+        "Temp_Sep_Z",
+        "Temp_Oct_Z",
+        "Soil_May_Z",
+        "Soil_Jun_Z",
+        "Soil_Jul_Z",
+        "Soil_Aug_Z",
+        "Soil_Sep_Z",
+        "Soil_Oct_Z",
+        "SoilL1_May_Z",
+        "SoilL1_Jun_Z",
+        "SoilL1_Jul_Z",
+        "SoilL1_Aug_Z",
+        "SoilL1_Sep_Z",
+        "SoilL1_Oct_Z",
+        "NDVI_Jun_Z",
+        "NDVI_Jul_Z",
+        "NDVI_Aug_Z",
+        "NDVI_Sep_Z",
+        "EVI_Jun_Z",
+        "EVI_Jul_Z",
+        "EVI_Aug_Z",
+        "EVI_Sep_Z",
+        "CWSI_May",
+        "CWSI_Jun",
+        "CWSI_Jul",
+        "CWSI_Aug",
+        "CWSI_Sep",
+        "CWSI_Oct"
+    ],
+    "year_min": 2000,
+    "year_max": 2022,
+    "fold_test_years": [
+        [
+            2017,
+            2018
+        ],
+        [
+            2019,
+            2020
+        ],
+        [
+            2021,
+            2022
+        ]
+    ],
+    "ensemble_weights": {
+        "xgb": 0.1,
+        "lgb": 0.1,
+        "cb": 0.8
+    },
+    "sd_formula": "sample (ddof=1)",
+    "optimal_cv_iterations": {
+        "cb": 154,
+        "xgb": 169,
+        "lgb": 362
+    },
+    "per_fold": [
+        {
+            "fold": 1,
+            "test_years": [
+                2017,
+                2018
+            ],
+            "n_train": 5635,
+            "n_val": 874,
+            "n_test": 830,
+            "xgb_r2": 0.7660168492328845,
+            "xgb_rmse": 0.46279817560066866,
+            "xgb_mae": 0.3283316548219933,
+            "lgb_r2": 0.7699165819379973,
+            "lgb_rmse": 0.45892530594416325,
+            "lgb_mae": 0.3237249588161556,
+            "cb_r2": 0.7794386943104818,
+            "cb_rmse": 0.4493285434475556,
+            "cb_mae": 0.3223192725673349,
+            "ens_r2": 0.7785993981391064,
+            "ens_rmse": 0.45018264078126735,
+            "ens_mae": 0.32187794251469154
+        },
+        {
+            "fold": 2,
+            "test_years": [
+                2019,
+                2020
+            ],
+            "n_train": 6509,
+            "n_val": 830,
+            "n_test": 855,
+            "xgb_r2": 0.7524502359447449,
+            "xgb_rmse": 0.45580251967418667,
+            "xgb_mae": 0.33619722571110866,
+            "lgb_r2": 0.7506289199946841,
+            "lgb_rmse": 0.45747620141625794,
+            "lgb_mae": 0.3381500635010904,
+            "cb_r2": 0.7599748747650201,
+            "cb_rmse": 0.44882166833608217,
+            "cb_mae": 0.32263644825745535,
+            "ens_r2": 0.7607994509276186,
+            "ens_rmse": 0.4480500698562394,
+            "ens_mae": 0.3236167776507322
+        },
+        {
+            "fold": 3,
+            "test_years": [
+                2021,
+                2022
+            ],
+            "n_train": 7339,
+            "n_val": 855,
+            "n_test": 836,
+            "xgb_r2": 0.6797733182553927,
+            "xgb_rmse": 0.50296158871888,
+            "xgb_mae": 0.3619443816727999,
+            "lgb_r2": 0.6997898433728662,
+            "lgb_rmse": 0.48698855209976966,
+            "lgb_mae": 0.3477522177518331,
+            "cb_r2": 0.6934123134599286,
+            "cb_rmse": 0.4921340517233613,
+            "cb_mae": 0.3473036217444557,
+            "ens_r2": 0.6952072428112224,
+            "ens_rmse": 0.49069132817780087,
+            "ens_mae": 0.34701857259716823
+        }
+    ],
+    "summary": {
+        "xgb": {
+            "fold_r2s": [
+                0.7660168492328845,
+                0.7524502359447449,
+                0.6797733182553927
+            ],
+            "fold_rmses": [
+                0.46279817560066866,
+                0.45580251967418667,
+                0.50296158871888
+            ],
+            "fold_maes": [
+                0.3283316548219933,
+                0.33619722571110866,
+                0.3619443816727999
+            ],
+            "avg_r2": 0.7327468011443408,
+            "std_r2": 0.04637516216755186,
+            "avg_rmse": 0.47385409466457845,
+            "std_rmse": 0.025449350837522953,
+            "avg_mae": 0.34215775406863397,
+            "std_mae": 0.017581233611791338
+        },
+        "lgb": {
+            "fold_r2s": [
+                0.7699165819379973,
+                0.7506289199946841,
+                0.6997898433728662
+            ],
+            "fold_rmses": [
+                0.45892530594416325,
+                0.45747620141625794,
+                0.48698855209976966
+            ],
+            "fold_maes": [
+                0.3237249588161556,
+                0.3381500635010904,
+                0.3477522177518331
+            ],
+            "avg_r2": 0.7401117817685159,
+            "std_r2": 0.036227027380076424,
+            "avg_rmse": 0.4677966864867303,
+            "std_rmse": 0.016636428560989923,
+            "avg_mae": 0.3365424133563597,
+            "std_mae": 0.012094035605678255
+        },
+        "cb": {
+            "fold_r2s": [
+                0.7794386943104818,
+                0.7599748747650201,
+                0.6934123134599286
+            ],
+            "fold_rmses": [
+                0.4493285434475556,
+                0.44882166833608217,
+                0.4921340517233613
+            ],
+            "fold_maes": [
+                0.3223192725673349,
+                0.32263644825745535,
+                0.3473036217444557
+            ],
+            "avg_r2": 0.7442752941784768,
+            "std_r2": 0.0451108875273601,
+            "avg_rmse": 0.4634280878356663,
+            "std_rmse": 0.024861385774648446,
+            "avg_mae": 0.3307531141897487,
+            "std_mae": 0.014334037300893724
+        },
+        "ens": {
+            "fold_r2s": [
+                0.7785993981391064,
+                0.7607994509276186,
+                0.6952072428112224
+            ],
+            "fold_rmses": [
+                0.45018264078126735,
+                0.4480500698562394,
+                0.49069132817780087
+            ],
+            "fold_maes": [
+                0.32187794251469154,
+                0.3236167776507322,
+                0.34701857259716823
+            ],
+            "avg_r2": 0.7448686972926492,
+            "std_r2": 0.04391929617026044,
+            "avg_rmse": 0.4629746796051026,
+            "std_rmse": 0.02402699358564058,
+            "avg_mae": 0.3308377642541973,
+            "std_mae": 0.014039936106747423
+        }
+    }
+}

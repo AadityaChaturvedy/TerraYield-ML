@@ -23,7 +23,7 @@ import catboost as cb
 from src.config import CROP_PROFILES, PROJECT_ROOT, YIELD_THRESHOLDS
 from src.data_loader import load_and_preprocess
 from src.features import build_feature_list
-from src.models import get_cv_folds, clip_target_by_state, fit_models
+from src.models import get_cv_folds, clip_target_by_state, fit_models, summarize_cv_results
 
 np.random.seed(42)
 
@@ -105,6 +105,12 @@ def main():
         action="store_true",
         default=False,
         help="Disable all yield lag features for ablation experiment."
+    )
+    parser.add_argument(
+        "--output_json",
+        type=str,
+        default=None,
+        help="Optional path to save structured evaluation JSON results."
     )
 
     args = parser.parse_args()
@@ -218,39 +224,37 @@ def main():
         # ponytail: collect all model performance metrics to calculate averages in summary
         cv_results.append({
             'fold': fold_idx+1,
-            'xgb_r2': r2_xgb,
-            'xgb_rmse': rmse_xgb,
-            'xgb_mae': mae_xgb,
-            'lgb_r2': r2_lgb,
-            'lgb_rmse': rmse_lgb,
-            'lgb_mae': mae_lgb,
-            'cb_r2': r2_cb,
-            'cb_rmse': rmse_cb,
-            'cb_mae': mae_cb,
-            'ens_r2': r2_ens,
-            'ens_rmse': rmse_ens,
-            'ens_mae': mae_ens
+            'test_years': [int(y_val) for y_val in test_years],
+            'n_train': int(train_mask.sum()),
+            'n_val': int(val_mask.sum()),
+            'n_test': int(test_mask.sum()),
+            'xgb_r2': float(r2_xgb),
+            'xgb_rmse': float(rmse_xgb),
+            'xgb_mae': float(mae_xgb),
+            'lgb_r2': float(r2_lgb),
+            'lgb_rmse': float(rmse_lgb),
+            'lgb_mae': float(mae_lgb),
+            'cb_r2': float(r2_cb),
+            'cb_rmse': float(rmse_cb),
+            'cb_mae': float(mae_cb),
+            'ens_r2': float(r2_ens),
+            'ens_rmse': float(rmse_ens),
+            'ens_mae': float(mae_ens),
         })
 
-    avg_xgb_r2 = np.mean([r['xgb_r2'] for r in cv_results])
-    std_xgb_r2 = np.std([r['xgb_r2'] for r in cv_results], ddof=1)
-    avg_xgb_rmse = np.mean([r['xgb_rmse'] for r in cv_results])
-    avg_xgb_mae = np.mean([r['xgb_mae'] for r in cv_results])
-    
-    avg_lgb_r2 = np.mean([r['lgb_r2'] for r in cv_results])
-    std_lgb_r2 = np.std([r['lgb_r2'] for r in cv_results], ddof=1)
-    avg_lgb_rmse = np.mean([r['lgb_rmse'] for r in cv_results])
-    avg_lgb_mae = np.mean([r['lgb_mae'] for r in cv_results])
-    
-    avg_cb_r2 = np.mean([r['cb_r2'] for r in cv_results])
-    std_cb_r2 = np.std([r['cb_r2'] for r in cv_results], ddof=1)
-    avg_cb_rmse = np.mean([r['cb_rmse'] for r in cv_results])
-    avg_cb_mae = np.mean([r['cb_mae'] for r in cv_results])
-    
-    avg_ens_r2 = np.mean([r['ens_r2'] for r in cv_results])
-    std_ens_r2 = np.std([r['ens_r2'] for r in cv_results], ddof=1)
-    avg_rmse = np.mean([r['ens_rmse'] for r in cv_results])
-    avg_mae = np.mean([r['ens_mae'] for r in cv_results])
+    summary = summarize_cv_results(cv_results)
+    avg_xgb_r2, std_xgb_r2, avg_xgb_rmse, avg_xgb_mae = (
+        summary['xgb']['avg_r2'], summary['xgb']['std_r2'], summary['xgb']['avg_rmse'], summary['xgb']['avg_mae']
+    )
+    avg_lgb_r2, std_lgb_r2, avg_lgb_rmse, avg_lgb_mae = (
+        summary['lgb']['avg_r2'], summary['lgb']['std_r2'], summary['lgb']['avg_rmse'], summary['lgb']['avg_mae']
+    )
+    avg_cb_r2, std_cb_r2, avg_cb_rmse, avg_cb_mae = (
+        summary['cb']['avg_r2'], summary['cb']['std_r2'], summary['cb']['avg_rmse'], summary['cb']['avg_mae']
+    )
+    avg_ens_r2, std_ens_r2, avg_rmse, avg_mae = (
+        summary['ens']['avg_r2'], summary['ens']['std_r2'], summary['ens']['avg_rmse'], summary['ens']['avg_mae']
+    )
 
     print("\n" + "="*80)
     print(f"CROSS-VALIDATION PERFORMANCE SUMMARY")
@@ -283,9 +287,11 @@ def main():
         depth=profile["cb_params"]["depth"],
         l2_leaf_reg=profile["cb_params"]["l2_leaf_reg"],
         subsample=profile["cb_params"]["subsample"],
+        random_strength=profile["cb_params"].get("random_strength", 1.0),
         bootstrap_type='Bernoulli',
         random_seed=42,
-        verbose=0
+        verbose=0,
+        allow_writing_files=False,
     )
     cb_final.fit(X, y_final, cat_features=cat_features_list, verbose=False)
 
@@ -343,7 +349,47 @@ def main():
     with open(meta_path, 'w') as f:
         json.dump(ensemble_weights, f, indent=4)
 
+    # Step 5: Save structured CV & training metrics to results/
+    results_json_path = pathlib.Path(args.output_json) if args.output_json else (PROJECT_ROOT / "results" / f"train_crop_{crop_name}.json")
+    results_json_path.parent.mkdir(parents=True, exist_ok=True)
+    result_payload = {
+        "crop_profile": crop_name,
+        "crop_name": profile["crop_name"],
+        "season": profile["season_prefix"],
+        "target_col": target_col,
+        "feature_flags": {
+            "include_district": bool(args.include_district),
+            "include_ext_months": bool(args.include_ext_months),
+            "include_soil_l1": bool(args.include_soil_l1),
+            "include_interactions": bool(args.include_interactions),
+            "include_yield_trend": bool(args.include_yield_trend),
+            "include_lag3": bool(args.include_lag3),
+            "include_phenology": bool(args.include_phenology),
+            "include_sensor_flag": bool(args.include_sensor_flag),
+            "include_yield_lags": bool(not args.no_yield_lags),
+        },
+        "n_rows": int(len(df)),
+        "n_districts": int(df[["State", "District_mapped"]].drop_duplicates().shape[0]),
+        "n_features": int(len(features)),
+        "features": list(features),
+        "year_min": int(unique_years.min()),
+        "year_max": int(unique_years.max()),
+        "fold_test_years": [r["test_years"] for r in cv_results],
+        "ensemble_weights": {"xgb": 0.10, "lgb": 0.10, "cb": 0.80},
+        "sd_formula": "sample (ddof=1)",
+        "optimal_cv_iterations": {
+            "cb": avg_cb_iters,
+            "xgb": avg_xgb_iters,
+            "lgb": avg_lgb_iters,
+        },
+        "per_fold": cv_results,
+        "summary": summary,
+    }
+    with open(results_json_path, 'w') as f:
+        json.dump(result_payload, f, indent=4)
+
     print(f"\nFinal models successfully trained and serialized to: {output_dir}/")
+    print(f"Structured evaluation metrics saved to: {results_json_path}")
     print(f"Done!\n")
 
 if __name__ == "__main__":

@@ -12,11 +12,10 @@ TerraYield-ML is a production-grade, highly reproducible machine learning framew
 2. **Comprehensive Crop Portability**: Native config-driven support for **15 crop profiles** spanning Kharif (monsoon), Rabi (winter), and Whole-Year cropping seasons.
 3. **Advanced Climatological Feature Engineering**:
    - **Climatological Anomalies (Z-scores)**: Rolling district-level expanding mean and standard deviation for weather/satellite data to capture localized drought, heatwaves, or surplus moisture.
-   - **Crop Water Stress Index (CWSI) Proxy**: Integrates Temp, Precip, and Soil moisture anomalies per month: $\text{CWSI}_m = \text{Temp}_m^Z - (\text{Precip}_m^Z + \text{Soil}_m^Z)$.
-   - **Dynamic Phenology Alignment**: Aligning weather indices relative to the satellite-derived Peak NDVI month instead of arbitrary calendar months to accommodate shifting planting windows.
-   - **Sensor Harmonization Flag**: A post-2000 binary transition indicator to resolve sensor response gaps between satellite cohorts.
-   - **Spatial Adjacency Lag**: Incorporates historical yield trends from neighboring districts using a spatial adjacency map (`district_neighbors.json`).
-4. **Stacked Ensemble Architecture**: Meta-ensemble combining **CatBoost** (80%), **XGBoost** (10%), and **LightGBM** (10%) with state-level target clipping (99th percentile) to mitigate reporting outliers.
+   - **Crop Water Stress Index (CWSI) Proxy**: Integrates Temp, Precip, and Layer 2 (7–28 cm) Soil moisture anomalies per month: $\text{CWSI}_m = \text{Temp}_m^Z - (\text{Precip}_m^Z + \text{Soil\_L2}_m^Z)$.
+   - **Optional Ablation Flags**: Supports optional dynamic phenological alignment (`--include_phenology`) and a pre/post-2000 sensor flag (`--include_sensor_flag`); both are disabled in the canonical 114-feature run (requiring `Lag3` drops 1997–1999 burn-in rows prior to model fitting).
+   - **Spatial Adjacency Lag**: Incorporates prior-year (`y - 1`) yield signals from neighboring districts using the 666-district GADM contiguity graph (`district_neighbors.json`).
+4. **Candidate GBDT & Fixed Blend Architecture**: Evaluates **CatBoost**, **XGBoost**, and **LightGBM** with train-only state-level target clipping (99th percentile), selecting **CatBoost** (single model or fixed 80/10/10 CatBoost-anchored blend) after showing that validation-tuned blending weights overfit narrow two-year windows.
 
 ---
 
@@ -34,7 +33,7 @@ Traditional crop yield models utilize standard random k-fold cross-validation. T
 > * Random 5-Fold CV is used *only* as a comparison benchmark to measure leakage inflation.
 
 ### Standard Random 5-Fold CV vs. Out-of-Time CV
-When evaluated under standard random cross-validation, the average Ensemble R² is **0.838** (RMSE = 0.409). This **~0.06 R² inflation** demonstrates the extent of spatial-temporal data leakage and justifies the strict chronological split.
+When evaluated under standard random 5-fold cross-validation (`scratch/check_random_kfold.py`), the CatBoost baseline yields **R² = 0.826 ± 0.016** (RMSE = 0.425 t/ha). Under strict chronological out-of-time CV on the canonical Kharif Rice panel (`n = 9,030`), the Weighted Ensemble achieves **R² = 0.745 ± 0.044** (RMSE = 0.463 t/ha). That **~0.081 R² inflation** measures the extent of spatial-temporal leakage under random splitting.
 
 ### Spatio-Temporal Error & Harmonization Visuals
 
@@ -75,16 +74,16 @@ Stacked ensembles are validated chronological-optimally:
    | 3D Response Surface for CWSI | CWSI vs Yield Time Series |
    | :---: | :---: |
    | ![3D Response Surface for CWSI](plots/cwsi_3d_response_surface.png) | ![CWSI vs Yield](plots/cwsi_vs_yield_time_series.png) |
-   | *Figure 4: Response surface mapping climate anomalies.* | *Figure 5: Inverted CWSI August anomaly vs actual yield anomaly.* |
+   | *Figure 4: Response surface across eastern rainfed Kharif rice districts.* | *Figure 5: Inverted August CWSI vs actual rice yield anomaly in Dharwad, Karnataka (2000–2022, r = −0.672).* |
 
-2. **Post-2000 Sensor Harmonization Flag**: A binary indicator `Post2000` to allow the tree model to adjust its splits for the transition from AVHRR climatology-imputed data (1997–1999) to actual MODIS observations (2000 onwards).
-3. **Dynamic Phenological Alignment**: Maps climate variables relative to the peak vegetative month (maximum NDVI) per district-year to handle varying sowing dates across Indian states:
+2. **Pre-2000 MODIS Burn-In & Optional Sensor Flag**: Because MODIS MOD13A1 begins in February 2000, 1997–1999 NDVI/EVI values are climatologically backfilled from the 2000–2022 MODIS record (`impute_modis_ndvi.py`) purely as a burn-in window to initialize lags and expanding baselines. Requiring `Lag3` removes all 1997–1999 rows before model fitting (modeled years: 2000–2022); an optional `Post2000` flag (`--include_sensor_flag`) is provided for no-lag experiments.
+3. **Optional Dynamic Phenological Alignment (`--include_phenology`)**: Maps climate variables relative to the peak vegetative month (maximum NDVI) per district-year:
    * $t=0$: Peak month (`Peak`)
    * $t=-1, -2$: Pre-peak sowing/emergence months (`Peak_Minus1`, `Peak_Minus2`)
    * $t=+1$: Post-peak reproductive month (`Peak_Plus1`)
 
    ![Sankey Diagram of Boundary Harmonization](plots/boundary_harmonization_sankey.png)
-   *Figure 6: Area-weighted flow mapping legacy district splits to modern administrative configurations based on cropland pixels.*
+   *Figure 6: New-to-old geometric area-weighted flow reallocating post-split districts back onto stable historical GADM parent boundaries.*
 
 ```mermaid
 flowchart TD
@@ -100,17 +99,17 @@ flowchart TD
 
 ## Model Tuning & Hyperparameter Profiles
 
-We executed a hyperparameter optimization using **Optuna** over the Out-of-Time Chronological CV folds on the refined 114-feature Kharif Rice dataset. The optimal parameter profiles are:
+Hyperparameter profiles for `kharif_rice` (defined in `src/config.py`) were selected using **Optuna** over chronological validation folds on the 114-feature Kharif Rice dataset:
 
 * **CatBoost Regressor**:
   ```python
   {
-      'iterations': 374,
-      'learning_rate': 0.0595,
-      'depth': 6,
-      'l2_leaf_reg': 5.750,
-      'subsample': 0.7083,
-      'random_strength': 0.3659,
+      'iterations': 860,
+      'learning_rate': 0.05257,
+      'depth': 8,
+      'l2_leaf_reg': 25.7135,
+      'subsample': 0.8936,
+      'random_strength': 0.5321,
       'bootstrap_type': 'Bernoulli',
       'random_seed': 42
   }
@@ -118,13 +117,13 @@ We executed a hyperparameter optimization using **Optuna** over the Out-of-Time 
 * **XGBoost Regressor**:
   ```python
   {
-      'n_estimators': 728,
-      'learning_rate': 0.1038,
+      'n_estimators': 417,
+      'learning_rate': 0.03628,
       'max_depth': 6,
-      'subsample': 0.6383,
-      'colsample_bytree': 0.8438,
-      'reg_lambda': 6.2578,
-      'reg_alpha': 4.0354,
+      'subsample': 0.9165,
+      'colsample_bytree': 0.5441,
+      'reg_lambda': 1.7180,
+      'reg_alpha': 3.3798,
       'enable_categorical': True,
       'random_state': 42
   }
@@ -132,15 +131,15 @@ We executed a hyperparameter optimization using **Optuna** over the Out-of-Time 
 * **LightGBM Regressor**:
   ```python
   {
-      'n_estimators': 224,
-      'learning_rate': 0.0393,
+      'n_estimators': 701,
+      'learning_rate': 0.01311,
       'max_depth': 7,
-      'num_leaves': 19,
-      'subsample': 0.6004,
+      'num_leaves': 46,
+      'subsample': 0.7511,
       'subsample_freq': 1,
-      'colsample_bytree': 0.6357,
-      'reg_lambda': 1.4231,
-      'reg_alpha': 0.0826,
+      'colsample_bytree': 0.7315,
+      'reg_lambda': 19.9502,
+      'reg_alpha': 0.00266,
       'random_state': 42
   }
   ```
@@ -152,29 +151,32 @@ We executed a hyperparameter optimization using **Optuna** over the Out-of-Time 
 
 ## Experimental Benchmarks & Results
 
-### A. Kharif Rice Chronological Performance (Tuned Models)
+*(All standard deviations below are sample standard deviations across the 3 chronological test folds, `ddof=1`; exact unrounded figures are stored in `results/master_results_index.json`.)*
 
-| Model | Fold 1 R² (2017-18) | Fold 2 R² (2019-20) | Fold 3 R² (2021-22) | **Average R²** | **Average RMSE** | **Average MAE** |
+### A. Kharif Rice Chronological Performance (Canonical 114-Feature Panel, n = 9,030)
+
+| Model | Fold 1 R² (2017–18) | Fold 2 R² (2019–20) | Fold 3 R² (2021–22) | **Average R² (± SD)** | **Average RMSE** | **Average MAE** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **XGBoost** (Tuned) | 0.808 | 0.753 | 0.713 | **0.758** | - | - |
-| **LightGBM** (Tuned) | 0.810 | 0.772 | 0.718 | **0.766** | - | - |
-| **CatBoost** (Tuned) | 0.815 | 0.775 | 0.724 | **0.771** | **0.434** | **0.309** |
-| **Weighted Ensemble** (Optimal Blend) | 0.812 | 0.766 | 0.720 | **0.766** | **0.441** | **0.315** |
+| **Temporal Fusion Transformer (TFT)** | 0.743 | 0.787 | 0.641 | **0.724 ± 0.075** | **0.480** | **0.346** |
+| **XGBoost** (Tuned) | 0.766 | 0.752 | 0.680 | **0.733 ± 0.046** | **0.474** | **0.342** |
+| **LightGBM** (Tuned) | 0.770 | 0.751 | 0.700 | **0.740 ± 0.036** | **0.468** | **0.337** |
+| **CatBoost** (Tuned) | 0.779 | 0.760 | 0.693 | **0.744 ± 0.045** | **0.463** | **0.331** |
+| **Weighted Ensemble** (80/10/10) | 0.779 | 0.761 | 0.695 | **0.745 ± 0.044** | **0.463** | **0.331** |
 
 > [!NOTE]
-> The out-of-time chronological validation average R² improved from the initial baseline of **0.767** to **0.771** after integrating expanding standard anomalies, CWSI stress indices, and running Optuna tuning.
+> Out-of-time chronological validation R² improved from **0.731** (Stage 0 baseline, RMSE = 0.475 t/ha) to **0.745** (Canonical Weighted Ensemble, RMSE = 0.463 t/ha). In head-to-head testing across all 2,521 out-of-time samples (`results/tft_vs_ensemble_kharif_rice.json`), the tree ensemble significantly outperformed the adapted TFT on paired absolute error (`paired t-test p = 3.43e-5`, `Wilcoxon p = 8.23e-4`).
 
-### B. Rabi Wheat Chronological Performance (Baseline Tuned)
+### B. Rabi Wheat Chronological Performance (Canonical 103-Feature Panel, n = 10,348)
 
-| Model | Fold 1 R² (2017-18) | Fold 2 R² (2019-20) | Fold 3 R² (2021-22) | **Average R²** | **Average RMSE** | **Average MAE** |
+| Model | Fold 1 R² (2017–18) | Fold 2 R² (2019–20) | Fold 3 R² (2021–22) | **Average R² (± SD)** | **Average RMSE** | **Average MAE** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **XGBoost** (Baseline) | 0.851 | 0.826 | 0.828 | **0.835** | **0.484** | **0.350** |
-| **LightGBM** (Baseline) | 0.872 | 0.867 | 0.841 | **0.860** | **0.445** | **0.320** |
-| **CatBoost** (Baseline) | 0.886 | 0.868 | 0.842 | **0.865** | **0.436** | **0.312** |
-| **Weighted Ensemble** | 0.885 | 0.867 | 0.844 | **0.865** | **0.436** | **0.312** |
+| **XGBoost** (Baseline) | 0.828 | 0.793 | 0.805 | **0.809 ± 0.018** | **0.521** | **0.389** |
+| **LightGBM** (Baseline) | 0.850 | 0.855 | 0.833 | **0.846 ± 0.011** | **0.468** | **0.345** |
+| **CatBoost** (Baseline) | 0.859 | 0.849 | 0.844 | **0.851 ± 0.008** | **0.461** | **0.338** |
+| **Weighted Ensemble** (80/10/10) | 0.858 | 0.848 | 0.843 | **0.849 ± 0.008** | **0.463** | **0.340** |
 
 > [!TIP]
-> **Why Wheat Performs Better**: Rabi Wheat is heavily irrigated in India's Indo-Gangetic plains. The irrigation buffers the crop against localized rainfall shocks, producing a cleaner, highly predictable signal for the climate variables (soil moisture and temperature) compared to monsoon-dependent Kharif Rice.
+> **Why Wheat Performs Better**: Rabi Wheat is heavily irrigated in India's Indo-Gangetic plains, buffering yields against short-term rainfall shocks compared to monsoon-dependent Kharif Rice.
 
 ### C. Benchmarking Performance: Taylor Diagram & Yield Scatter Plot
 
@@ -183,28 +185,28 @@ Validation predictions and individual learner statistics are mapped below:
 | Taylor Diagram Benchmarking | Predicted vs. Actual Scatter Plot |
 | :---: | :---: |
 | ![Taylor Diagram Benchmarking](plots/model_taylor_diagram.png) | ![Predicted vs Actual](plots/predicted_vs_actual_scatter.png) |
-| *Figure 7: Taylor Diagram benchmarking standard deviations.* | *Figure 8: Actual vs. Predicted yields for the out-of-time test sets.* |
+| *Figure 7: Taylor Diagram benchmarking standard deviations and correlations.* | *Figure 8: Actual vs. Predicted Kharif rice yields across out-of-time test folds (n = 2,521).* |
 
-### D. Complete 15-Crop Portfolio Validation Benchmarks
-The chronological out-of-time cross-validation metrics (R² and RMSE) for the complete crop portfolio using the standardized baseline configuration are compiled below:
+### D. Complete 15-Crop Portfolio Validation Benchmarks (Weighted Ensemble: 80% CB / 10% XGB / 10% LGB)
+The chronological out-of-time 3-fold cross-validation metrics (`results/all_crops_cv_summary.csv`) for the complete 15-crop portfolio under the standardized canonical feature configuration are compiled below:
 
-| Crop Profile | Season | Avg R² | Avg RMSE | Avg MAE | Fold 1 R² | Fold 2 R² | Fold 3 R² |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Kharif Rice** (`kharif_rice`) | Kharif | **0.778** | 0.429 | 0.307 | 0.808 | 0.804 | 0.721 |
-| **Rabi Wheat** (`rabi_wheat`) | Rabi | **0.860** | 0.444 | 0.321 | 0.873 | 0.865 | 0.842 |
-| **Kharif Maize** (`kharif_maize`) | Kharif | **0.812** | 0.749 | 0.489 | 0.742 | 0.830 | 0.865 |
-| **Kharif Groundnut** (`kharif_groundnut`) | Kharif | **0.675** | 0.411 | 0.277 | 0.665 | 0.582 | 0.777 |
-| **Kharif Soyabean** (`kharif_soyabean`) | Kharif | **0.603** | 0.379 | 0.259 | 0.495 | 0.598 | 0.717 |
-| **Kharif Cotton** (`kharif_cotton`) | Kharif | **0.326** | 1.150 | 0.702 | 0.559 | 0.370 | 0.050 |
-| **Kharif Arhar** (`kharif_arhar`) | Kharif | **0.497** | 0.332 | 0.205 | 0.375 | 0.522 | 0.593 |
-| **Rabi Potato** (`rabi_potato`) | Rabi | **0.701** | 5.382 | 3.986 | 0.683 | 0.736 | 0.685 |
-| **Rabi Onion** (`rabi_onion`) | Rabi | **0.717** | 5.494 | 3.005 | 0.454 | 0.819 | 0.877 |
-| **Rabi Tobacco** (`rabi_tobacco`) | Rabi | **0.306** | 1.015 | 0.763 | 0.056 | 0.497 | 0.366 |
-| **Year Sugarcane** (`year_sugarcane`) | Year | **0.756** | 16.950 | 11.205 | 0.811 | 0.799 | 0.658 |
-| **Year Banana** (`year_banana`) | Year | **0.760** | 10.599 | 6.295 | 0.562 | 0.864 | 0.855 |
-| **Year Ginger** (`year_ginger`) | Year | **0.661** | 3.803 | 2.240 | 0.659 | 0.685 | 0.639 |
-| **Year Turmeric** (`year_turmeric`) | Year | **0.501** | 3.262 | 1.611 | 0.466 | 0.734 | 0.303 |
-| **Year Coconut** (`year_coconut`) | Year | **0.573** | 3.991 | 2.556 | 0.546 | 0.556 | 0.618 |
+| Crop Profile | Season | Ens Avg R² (± SD) | Ens RMSE | Ens MAE | CB Avg R² (± SD) | Fold 1 R² | Fold 2 R² | Fold 3 R² |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Kharif Rice** (`kharif_rice`) | Kharif | **0.745 ± 0.044** | 0.463 | 0.331 | 0.744 ± 0.045 | 0.779 | 0.761 | 0.695 |
+| **Rabi Wheat** (`rabi_wheat`) | Rabi | **0.849 ± 0.008** | 0.463 | 0.340 | 0.851 ± 0.008 | 0.858 | 0.848 | 0.843 |
+| **Kharif Maize** (`kharif_maize`) | Kharif | **0.785 ± 0.053** | 0.776 | 0.515 | 0.779 ± 0.051 | 0.740 | 0.773 | 0.843 |
+| **Kharif Groundnut** (`kharif_groundnut`) | Kharif | **0.639 ± 0.111** | 0.417 | 0.285 | 0.638 ± 0.111 | 0.637 | 0.530 | 0.751 |
+| **Kharif Soyabean** (`kharif_soyabean`) | Kharif | **0.559 ± 0.165** | 0.402 | 0.272 | 0.559 ± 0.160 | 0.380 | 0.592 | 0.704 |
+| **Kharif Cotton** (`kharif_cotton`) | Kharif | **0.331 ± 0.266** | 1.151 | 0.745 | 0.323 ± 0.273 | 0.532 | 0.431 | 0.030 |
+| **Kharif Arhar** (`kharif_arhar`) | Kharif | **0.486 ± 0.060** | 0.324 | 0.212 | 0.488 ± 0.065 | 0.427 | 0.485 | 0.547 |
+| **Rabi Potato** (`rabi_potato`) | Rabi | **0.683 ± 0.032** | 5.537 | 4.115 | 0.686 ± 0.030 | 0.671 | 0.719 | 0.659 |
+| **Rabi Onion** (`rabi_onion`) | Rabi | **0.703 ± 0.206** | 4.661 | 3.014 | 0.699 ± 0.204 | 0.474 | 0.766 | 0.870 |
+| **Rabi Tobacco** (`rabi_tobacco`) | Rabi | **0.250 ± 0.309** | 1.081 | 0.851 | 0.227 ± 0.341 | -0.105 | 0.393 | 0.462 |
+| **Year Sugarcane** (`year_sugarcane`) | Year | **0.749 ± 0.079** | 17.107 | 11.455 | 0.751 ± 0.083 | 0.788 | 0.800 | 0.658 |
+| **Year Banana** (`year_banana`) | Year | **0.737 ± 0.144** | 11.132 | 6.529 | 0.740 ± 0.136 | 0.572 | 0.833 | 0.805 |
+| **Year Ginger** (`year_ginger`) | Year | **0.608 ± 0.049** | 4.009 | 2.562 | 0.612 ± 0.070 | 0.576 | 0.664 | 0.583 |
+| **Year Turmeric** (`year_turmeric`) | Year | **0.440 ± 0.264** | 3.564 | 1.714 | 0.437 ± 0.260 | 0.294 | 0.745 | 0.281 |
+| **Year Coconut** (`year_coconut`) | Year | **0.514 ± 0.061** | 3.837 | 2.439 | 0.514 ± 0.060 | 0.497 | 0.463 | 0.581 |
 
 ### E. Predictability Footprint Visualizations
 
@@ -228,35 +230,30 @@ The beeswarm plot ranks features by their impact on yield prediction (high value
 *Figure 12: SHAP Beeswarm Summary Plot ranking top features by prediction impact.*
 
 *Key Insights:*
-* **Historical Yield (`Kharif_Yield_Hist_Mean`)**: Strongest predictor of regional crop yields, serving as a baseline proxy for local infrastructure.
-* **Crop Water Stress Index (`CWSI_Jul` and `CWSI_Aug`)**: Elevated values (red) represent heat/moisture stress, reducing yields.
-* **NDVI Anomaly (`NDVI_Aug_Anomaly`)**: High density anomalies in August correspond to yield gains.
+* **Historical & Lagged Yields (`Kharif_Yield_Lag1`, `Kharif_Yield_Hist_Mean`, `Kharif_Yield_Lag2`, `Kharif_Yield_Lag3`)**: Account for the largest share of TreeSHAP attribution (`0.291`, `0.159`, `0.115`, and `0.073` mean `|SHAP|` t/ha), capturing local agronomic baselines and yield persistence.
+* **Spatial & Boundary Context (`District_mapped`, `Kharif_Yield_Spatial_Lag1`)**: Capture district-level fixed baseline differences and neighboring district yield signals (`0.121` and `0.021`).
+* **Hydro-Climatic Anomalies (`SoilL1_Aug_Z`, `Temp_Jun`, `Precip_Sep_Anomaly`, `SoilL1_Aug_Anomaly`, `Precip_Jul_Anomaly`)**: Lead all non-yield predictors, reflecting sensitivity to peak-season soil moisture deficits, early monsoon thermal stress, and late-season rainfall shocks.
 
 ### B. Global Feature Importance Heatmap (15 Crops)
-The relative feature importance weight across all 15 crop profiles is illustrated below:
+The normalized CatBoost feature-group importance shares across all 15 crop profiles (`results/feature_importance_matrix_15crops.json`) are shown below:
 
 ![Feature Importance Heatmap Matrix](plots/feature_importance_heatmap_matrix.png)
-*Figure 13: Normalized feature importance heatmap across the crop portfolio and key feature categories.*
+*Figure 13: Normalized CatBoost feature-group importance heatmap across all 15 crop profiles.*
 
 ---
 
 ## Stacking Ensemble Blending Weight Derivation
 
-The repository implements a stacked ensemble combining three tree-based architectures: CatBoost, XGBoost, and LightGBM. To justify the blending weights (80% CatBoost + 10% XGBoost + 10% LightGBM), we performed a grid search optimization over the out-of-fold validation predictions across all chronological CV folds.
+The repository implements a weighted ensemble combining CatBoost, XGBoost, and LightGBM. Grid search over out-of-fold validation predictions across the 3 chronological validation windows (`results/ensemble_weight_optimization.json`, `results/ensemble_generalization_check.json`) yielded:
 
 ### A. Individual Validation Performance
-* **XGBoost**: Validation R² = 0.7816 | RMSE = 0.4452
-* **LightGBM**: Validation R² = 0.7782 | RMSE = 0.4486
-* **CatBoost**: Validation R² = 0.7765 | RMSE = 0.4504
+* **XGBoost**: Validation R² = 0.7514 | RMSE = 0.4811
+* **LightGBM**: Validation R² = 0.7511 | RMSE = 0.4814
+* **CatBoost**: Validation R² = 0.7477 | RMSE = 0.4847
 
 ### B. Blending Grid Search Landscape
-The grid search evaluated all weight combinations (summing to 1.0) with a step size of 0.01:
-1. **Mathematical Optimum**: 59% XGBoost / 30% LightGBM / 11% CatBoost (R² = 0.7834 | RMSE = 0.4434).
-2. **Standard Blend (80% CatBoost / 10% XGBoost / 10% LightGBM)**: Validation R² = 0.7790 | RMSE = 0.4478.
-
-The performance difference between the standard blend and the absolute validation optimum is **ΔR² = 0.0043**. The standard blend (80% CatBoost / 10% XGBoost / 10% LightGBM) was selected as a robust compromise because:
-* CatBoost exhibits the highest out-of-time test R² values on unseen testing folds (0.7711 compared to LightGBM's 0.7664 and XGBoost's 0.7579), proving it has superior out-of-time generalizability compared to its validation fold performance.
-* Placing a larger weight on CatBoost prevents overfitting to validation fold years (2015-16, 2017-18, 2019-20).
+1. **Validation Mathematical Optimum (`46% XGBoost / 36% LightGBM / 18% CatBoost`)**: Validation R² = 0.7533 (RMSE = 0.4793), dropping to **0.7409** on unseen out-of-time test folds.
+2. **Standard Robust Blend (`80% CatBoost / 10% XGBoost / 10% LightGBM`)**: Validation R² = 0.7500 (RMSE = 0.4825; ΔR² = 0.0032 on validation), achieving **0.7449** on unseen out-of-time test folds (`0.7443` CatBoost alone, `0.7401` LightGBM, `0.7327` XGBoost). Weighting CatBoost at 80% avoids overfitting validation years while preserving generalization on unseen test years.
 
 ---
 
@@ -279,46 +276,34 @@ The TFT is trained with strict out-of-time chronological cross-validation and co
 ```
 TerraYield-ML/
 ├── requirements.txt            # System dependencies
-├── train_crop.py               # Unified crop training and serialization CLI
-├── train_tft.py                # Temporal Fusion Transformer training CLI
-├── error_analysis.py           # Evaluation script for baseline vs TFT comparison
+├── train_crop.py               # Unified crop training, evaluation, and model serialization CLI
+├── train_tft.py                # Temporal Fusion Transformer training and comparison CLI
+├── error_analysis.py           # State/regime/year error breakdown script
+├── shap_analysis.py            # TreeSHAP feature attribution script
 ├── tune_rice_optuna.py         # Optuna hyperparameter tuning utility
-├── plots/                      # Publication-grade visual diagnostics
-│   ├── multi_crop_performance_forest.png
-│   ├── ablation_waterfall.png
-│   ├── cwsi_vs_yield_time_series.png
-│   ├── harmonization_vs_raw_trajectory.png
-│   ├── residuals_distribution_over_time.png
-│   ├── ensemble_vs_single_generalization.png
-│   ├── multi_crop_radial_predictability.png
-│   ├── small_multiples_spatial_residuals.png
-│   ├── variance_partitioning_donut.png
-│   ├── cwsi_3d_response_surface.png
-│   ├── boundary_harmonization_sankey.png
-│   ├── model_taylor_diagram.png
-│   ├── feature_importance_heatmap_matrix.png
-│   ├── phenological_stress_ridgeline.png
-│   ├── feature_collinearity_network.png
-│   └── spatial_accuracy_hexbin.png
+├── generate_plots.py           # Reproducible plot generator reading results/ and data/processed/
+├── demo_load.py                # Minimal reference script to join yield and climate CSVs
+├── plots/                      # 18 data-driven figures + 2 methodology figures + static workflow diagrams
+├── results/                    # Verified JSON/CSV outputs and master_results_index.json
 ├── data/
-│   ├── raw/                    # Web-scraped DESAgri CSVs and GEE boundaries
-│   └── processed/              # Mappings and final harmonized datasets (crop CSVs, climate panel, crosswalk)
-├── data_ingestion/             # Collection & harmonization scripts
+│   ├── raw/                    # Web-scraped DESAgri CSVs
+│   └── processed/              # Canonical harmonized CSVs, climate panel, crosswalk, and weights
+├── data_ingestion/             # Collection, boundary harmonization, and cleaning scripts
 │   ├── dataset_web_scrapper.py # Scrapes crop yields from DESAgri portal
-│   ├── apply_weights_to_exports.py # Historical boundary weighting to modern maps
-│   ├── clean_crop_data.py      # Unit normalizations & yield outlier removal
+│   ├── apply_weights_to_exports.py # Reallocates raw/split DESAgri records to canonical GADM parents
+│   ├── clean_crop_data.py      # Coconut normalization & YIELD_THRESHOLDS outlier invalidation
 │   ├── gee_climate_extraction.py # GEE climate & precipitation harvester
 │   ├── add_modis_ndvi.py       # MODIS greenness index harvester
 │   ├── add_soil_moisture.py    # Soil moisture grid appender
 │   └── impute_modis_ndvi.py    # Reconstruct pre-2000 MODIS values using climatology
-├── src/                        # Core ML package modules
-│   ├── __init__.py
-│   ├── config.py               # Crop profiles, hyperparameters, and offsets
-│   ├── data_loader.py          # Data ingestion, spatial lags, and anomalies
-│   ├── features.py             # Feature list builders
-│   ├── models.py               # Time-series cross-validation trainer
-│   ├── tft_model.py            # Temporal Fusion Transformer PyTorch model
-│   └── district_mappings.py    # Dictionary for administrative district merges
+└── src/                        # Core ML package modules
+    ├── __init__.py
+    ├── config.py               # Crop profiles, thresholds, and hyperparameters
+    ├── data_loader.py          # Data ingestion, causal expanding stats, lags, and CWSI
+    ├── features.py             # Feature list builders
+    ├── models.py               # Time-series CV folds, training, and summary stats
+    ├── tft_model.py            # Temporal Fusion Transformer PyTorch model
+    └── district_mappings.py    # Auxiliary dictionary for administrative district merges
 ```
 
 ---
@@ -357,11 +342,11 @@ The yield pipeline crawls the government DESAgri APY Portal and then harmonizes 
   *Get these cookie values from your browser's Developer Tools (Network tab) when requesting any crop report on the portal. This outputs raw yield tables into `data/raw/`.*
 
 * **Apply Boundary Harmonization Weights**:
-  Run the harmonization script to re-allocate extensive variables (Area, Production) from old boundaries to new administered boundaries using the checked-in conversion weights:
+  Run the harmonization script to reallocate extensive variables (`Area`, `Production`) from post-split districts back onto stable historical GADM parent boundaries using the checked-in geometric area conversion weights (`weight_new_to_old`):
   ```bash
   python data_ingestion/apply_weights_to_exports.py
   ```
-  *This scales yield variables by old-to-new district area weights, aggregates them, and writes the modern harmonized CSV outputs to `data/processed/`.*
+  *This scales extensive variables by normalized new-to-old geometric intersection weights, verifies 100% area and production conservation, recomputes yield as `Production / Valid_Area`, and writes harmonized CSV outputs to `data/processed/`.*
 
 * **Clean Yield Outliers & Normalize Units**:
   Run the cleaning script to automatically drop empty seasonal columns, correct reporting errors/outliers, and normalize coconut yield units (convert from single nuts to thousands of nuts) to make the scales consistent for modeling:
@@ -374,10 +359,11 @@ The yield pipeline crawls the government DESAgri APY Portal and then harmonizes 
 The extraction scripts run on Google Earth Engine (GEE).
 * **Setup GEE Authentication**:
   * You must have a Google Cloud Project with GEE enabled.
-  * In `data_ingestion/gee_climate_extraction.py`, update:
-    ```python
-    ee.Initialize(project='your-gcp-project-id')
-    GEE_ASSET_ID = 'projects/your-gcp-project/assets/india_district_administered'
+  * Set environment variables before running `data_ingestion/gee_climate_extraction.py`:
+    ```bash
+    export GEE_PROJECT="your-gcp-project-id"
+    export GEE_USE_ASSET="true"   # optional; defaults to local GeoJSON
+    export GEE_ASSET_ID="projects/${GEE_PROJECT}/assets/india_district_administered"
     ```
   * Place your harmonized district shapefile/GeoJSON at `data/raw/india_district_administered.geojson`.
 * **Run Extraction Pipeline**:
@@ -420,7 +406,7 @@ python train_crop.py [crop_profile] [options]
 - `--include_sensor_flag`: Include post-2000 satellite sensor boundary flags.
 
 #### Kharif Rice Execution Examples:
-* **Train Kharif Rice Baseline (Avg R² ~0.778)**:
+* **Train Kharif Rice Canonical Model (Avg R² = 0.7449 ± 0.0439)**:
   ```bash
   PYTHONPATH=. python train_crop.py kharif_rice \
     --include_district --include_ext_months --include_soil_l1 --include_lag3
@@ -431,10 +417,16 @@ python train_crop.py [crop_profile] [options]
     --include_district --include_ext_months --include_soil_l1 --include_lag3 --include_sensor_flag
   ```
 
-#### Rabi Wheat Execution Example:
+#### Rabi Wheat Execution Example (`Avg R² = 0.8495 ± 0.0076`):
 ```bash
 PYTHONPATH=. python train_crop.py rabi_wheat \
   --include_district --include_ext_months --include_soil_l1 --include_lag3
+```
+
+#### Regenerate Plots:
+```bash
+PYTHONPATH=. python shap_analysis.py --crop kharif_rice --output_dir plots
+PYTHONPATH=. python generate_plots.py
 ```
 
 ---
@@ -454,20 +446,26 @@ To run the Optuna hyperparameter optimization for Kharif Rice:
 
 ## Ablation Studies & Statistical Visualizations
 
-### A. Incremental Feature Engineering Ablation (Kharif Rice)
+### A. Incremental Feature Engineering Ablation (Kharif Rice, Weighted Ensemble)
 
-| Integration Stage | Avg R² | Avg RMSE | Avg MAE | Fold 1 R² | Fold 2 R² | Fold 3 R² |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **0: Baseline** (Jun-Sep Climate) | 0.7671 | 0.4399 | 0.3067 | 0.8016 | 0.7873 | 0.7125 |
-| **1: + District Mappings** | 0.7695 | 0.4370 | 0.3084 | 0.8112 | 0.7890 | 0.7083 |
-| **2: + Extended Months (May/Oct)** | 0.7735 | 0.4336 | 0.3060 | 0.8100 | 0.7928 | 0.7177 |
-| **3: + Soil Moisture L1** | 0.7750 | 0.4322 | 0.3042 | 0.8120 | 0.7931 | 0.7199 |
-| **4: + Interaction Features** | 0.7741 | 0.4332 | 0.3049 | 0.8088 | 0.7931 | 0.7203 |
-| **5: + Yield Trend Slope** | 0.7720 | 0.4350 | 0.3069 | 0.8127 | 0.7848 | 0.7185 |
+Exact unrounded values and deltas computed programmatically against Stage 0 (`results/ablation_waterfall_kharif_rice.csv`):
 
-To run the incremental feature ablation study and generate the waterfall figure:
+| Integration Stage | Feats | Avg R² | ΔR² vs S0 | Avg RMSE | Avg MAE | Fold 1 R² | Fold 2 R² | Fold 3 R² |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **0: Baseline** (Jun–Sep Climate) | 74 | 0.7314 | +0.0000 | 0.4750 | 0.3414 | 0.7778 | 0.7306 | 0.6857 |
+| **1: + District Mappings** | 75 | 0.7344 | +0.0031 | 0.4725 | 0.3386 | 0.7811 | 0.7268 | 0.6953 |
+| **2: + Extended Months (May/Oct)** | 95 | 0.7349 | +0.0035 | 0.4720 | 0.3377 | 0.7801 | 0.7325 | 0.6920 |
+| **3: + Soil Moisture L1** | 113 | 0.7377 | +0.0063 | 0.4698 | 0.3356 | 0.7809 | 0.7284 | 0.7038 |
+| **4: + Interaction Features** | 120 | 0.7423 | +0.0109 | 0.4658 | 0.3329 | 0.7775 | 0.7461 | 0.7032 |
+| **5: + Yield Trend Slope** | 121 | 0.7397 | +0.0083 | 0.4678 | 0.3346 | 0.7830 | 0.7380 | 0.6981 |
+| **6: Canonical Production (+Lag3)** | 114 | **0.7449** | **+0.0135** | **0.4630** | **0.3308** | 0.7786 | 0.7608 | 0.6952 |
+| **7: No-Yield-Lag (Stage 0 Climate-Only)** | 69 | 0.6037 | -0.1277 | 0.5779 | 0.4312 | 0.6571 | 0.5996 | 0.5542 |
+| **8: No-Yield-Lag (Canonical Climate-Only)** | 108 | 0.6105 | -0.1209 | 0.5712 | 0.4325 | 0.6794 | 0.6291 | 0.5231 |
+
+To run the incremental feature ablation study and regenerate the waterfall and variance partitioning figures:
 ```bash
 PYTHONPATH=. python scratch/run_ablation_study.py
+PYTHONPATH=. python generate_plots.py
 ```
 
 | Ablation Waterfall | Error Distribution Over Time |
@@ -495,7 +493,7 @@ If you use the TERRA pipeline, software, or model profiles in your research, ple
   author       = {Chaturvedy, Aaditya and Gururajan, Bhargavi},
   title        = {TerraYield-ML: Regional Crop Yield Hindcasting Engine (TERRA)},
   year         = {2026},
-  version      = {1.0.0},
+  version      = {1.1.0},
   url          = {https://github.com/AadityaChaturvedy/TerraYield-ML}
 }
 ```
@@ -504,12 +502,11 @@ If you use the harmonized dataset panel, please cite the data release:
 
 ```bibtex
 @dataset{chaturvedy_2026_terrayield_ml,
-  author       = {Chaturvedy, Aaditya and G, Bhargavi},
+  author       = {Chaturvedy, Aaditya and Gururajan, Bhargavi},
   title        = {A Harmonized District-Level Crop Yield and Climatology Panel for India, 1997–2022},
-  month        = jul,
   year         = 2026,
   publisher    = {Zenodo},
-  version      = {v1.0.0},
+  version      = {v1.1.0},
   doi          = {10.5281/zenodo.21126177},
   url          = {https://doi.org/10.5281/zenodo.21126177}
 }

@@ -1,0 +1,314 @@
+{
+    "crop_profile": "rabi_wheat",
+    "crop_name": "wheat",
+    "season": "Rabi",
+    "target_col": "Rabi_Yield",
+    "feature_flags": {
+        "include_district": true,
+        "include_ext_months": true,
+        "include_soil_l1": true,
+        "include_interactions": false,
+        "include_yield_trend": false,
+        "include_lag3": true,
+        "include_phenology": false,
+        "include_sensor_flag": false,
+        "include_yield_lags": true
+    },
+    "n_rows": 10348,
+    "n_districts": 555,
+    "n_features": 103,
+    "features": [
+        "State",
+        "Year",
+        "Post2019",
+        "Rabi_Yield_Lag1",
+        "Rabi_Yield_Lag2",
+        "Rabi_Yield_Hist_Mean",
+        "Rabi_Yield_Lag1_Anomaly",
+        "Rabi_Yield_Spatial_Lag1",
+        "Rabi_Yield_Lag3",
+        "Rabi_Area_Lag1",
+        "Rabi_Production_Lag1",
+        "District_mapped",
+        "Precip_Oct_Prev",
+        "Temp_Oct_Prev",
+        "Soil_Oct_Prev",
+        "SoilL1_Oct_Prev",
+        "Precip_Nov_Prev",
+        "Temp_Nov_Prev",
+        "Soil_Nov_Prev",
+        "SoilL1_Nov_Prev",
+        "Precip_Dec_Prev",
+        "Temp_Dec_Prev",
+        "Soil_Dec_Prev",
+        "SoilL1_Dec_Prev",
+        "Precip_Jan",
+        "Temp_Jan",
+        "Soil_Jan",
+        "SoilL1_Jan",
+        "Precip_Feb",
+        "Temp_Feb",
+        "Soil_Feb",
+        "SoilL1_Feb",
+        "Precip_Mar",
+        "Temp_Mar",
+        "Soil_Mar",
+        "SoilL1_Mar",
+        "Precip_Apr",
+        "Temp_Apr",
+        "Soil_Apr",
+        "SoilL1_Apr",
+        "Precip_Oct_Prev_Anomaly",
+        "Precip_Nov_Prev_Anomaly",
+        "Precip_Dec_Prev_Anomaly",
+        "Precip_Jan_Anomaly",
+        "Precip_Feb_Anomaly",
+        "Precip_Mar_Anomaly",
+        "Precip_Apr_Anomaly",
+        "Temp_Oct_Prev_Anomaly",
+        "Temp_Nov_Prev_Anomaly",
+        "Temp_Dec_Prev_Anomaly",
+        "Temp_Jan_Anomaly",
+        "Temp_Feb_Anomaly",
+        "Temp_Mar_Anomaly",
+        "Temp_Apr_Anomaly",
+        "Soil_Oct_Prev_Anomaly",
+        "Soil_Nov_Prev_Anomaly",
+        "Soil_Dec_Prev_Anomaly",
+        "Soil_Jan_Anomaly",
+        "Soil_Feb_Anomaly",
+        "Soil_Mar_Anomaly",
+        "Soil_Apr_Anomaly",
+        "SoilL1_Oct_Prev_Anomaly",
+        "SoilL1_Nov_Prev_Anomaly",
+        "SoilL1_Dec_Prev_Anomaly",
+        "SoilL1_Jan_Anomaly",
+        "SoilL1_Feb_Anomaly",
+        "SoilL1_Mar_Anomaly",
+        "SoilL1_Apr_Anomaly",
+        "Precip_Oct_Prev_Z",
+        "Precip_Nov_Prev_Z",
+        "Precip_Dec_Prev_Z",
+        "Precip_Jan_Z",
+        "Precip_Feb_Z",
+        "Precip_Mar_Z",
+        "Precip_Apr_Z",
+        "Temp_Oct_Prev_Z",
+        "Temp_Nov_Prev_Z",
+        "Temp_Dec_Prev_Z",
+        "Temp_Jan_Z",
+        "Temp_Feb_Z",
+        "Temp_Mar_Z",
+        "Temp_Apr_Z",
+        "Soil_Oct_Prev_Z",
+        "Soil_Nov_Prev_Z",
+        "Soil_Dec_Prev_Z",
+        "Soil_Jan_Z",
+        "Soil_Feb_Z",
+        "Soil_Mar_Z",
+        "Soil_Apr_Z",
+        "SoilL1_Oct_Prev_Z",
+        "SoilL1_Nov_Prev_Z",
+        "SoilL1_Dec_Prev_Z",
+        "SoilL1_Jan_Z",
+        "SoilL1_Feb_Z",
+        "SoilL1_Mar_Z",
+        "SoilL1_Apr_Z",
+        "CWSI_Oct_Prev",
+        "CWSI_Nov_Prev",
+        "CWSI_Dec_Prev",
+        "CWSI_Jan",
+        "CWSI_Feb",
+        "CWSI_Mar",
+        "CWSI_Apr"
+    ],
+    "year_min": 2000,
+    "year_max": 2022,
+    "fold_test_years": [
+        [
+            2017,
+            2018
+        ],
+        [
+            2019,
+            2020
+        ],
+        [
+            2021,
+            2022
+        ]
+    ],
+    "ensemble_weights": {
+        "xgb": 0.1,
+        "lgb": 0.1,
+        "cb": 0.8
+    },
+    "sd_formula": "sample (ddof=1)",
+    "optimal_cv_iterations": {
+        "cb": 176,
+        "xgb": 111,
+        "lgb": 111
+    },
+    "per_fold": [
+        {
+            "fold": 1,
+            "test_years": [
+                2017,
+                2018
+            ],
+            "n_train": 6408,
+            "n_val": 975,
+            "n_test": 994,
+            "xgb_r2": 0.8284663443486726,
+            "xgb_rmse": 0.5041999861290788,
+            "xgb_mae": 0.3975191977419364,
+            "lgb_r2": 0.8495821048888587,
+            "lgb_rmse": 0.4721477357486587,
+            "lgb_mae": 0.3738865395052486,
+            "cb_r2": 0.8591272371148815,
+            "cb_rmse": 0.45692158428822444,
+            "cb_mae": 0.35504812504506217,
+            "ens_r2": 0.8576849280130072,
+            "ens_rmse": 0.4592546964408279,
+            "ens_mae": 0.3589677395520973
+        },
+        {
+            "fold": 2,
+            "test_years": [
+                2019,
+                2020
+            ],
+            "n_train": 7383,
+            "n_val": 994,
+            "n_test": 980,
+            "xgb_r2": 0.7933027381625944,
+            "xgb_rmse": 0.5576997739089891,
+            "xgb_mae": 0.41663880249782487,
+            "lgb_r2": 0.8545730308855931,
+            "lgb_rmse": 0.4677950081906253,
+            "lgb_mae": 0.3342349413571709,
+            "cb_r2": 0.8487400010067082,
+            "cb_rmse": 0.4770843311383434,
+            "cb_mae": 0.33931502457066176,
+            "ens_r2": 0.8480205429579488,
+            "ens_rmse": 0.47821759498856425,
+            "ens_mae": 0.3415797391172082
+        },
+        {
+            "fold": 3,
+            "test_years": [
+                2021,
+                2022
+            ],
+            "n_train": 8377,
+            "n_val": 980,
+            "n_test": 991,
+            "xgb_r2": 0.8049145013200321,
+            "xgb_rmse": 0.5016021109998877,
+            "xgb_mae": 0.3514292343550565,
+            "lgb_r2": 0.8332282762784582,
+            "lgb_rmse": 0.46377578616821374,
+            "lgb_mae": 0.3262195921284489,
+            "cb_r2": 0.8440299623654854,
+            "cb_rmse": 0.4485051662573779,
+            "cb_mae": 0.31854557385331295,
+            "ens_r2": 0.8427647935639689,
+            "ens_rmse": 0.4503205427643037,
+            "ens_mae": 0.3180994641283129
+        }
+    ],
+    "summary": {
+        "xgb": {
+            "fold_r2s": [
+                0.8284663443486726,
+                0.7933027381625944,
+                0.8049145013200321
+            ],
+            "fold_rmses": [
+                0.5041999861290788,
+                0.5576997739089891,
+                0.5016021109998877
+            ],
+            "fold_maes": [
+                0.3975191977419364,
+                0.41663880249782487,
+                0.3514292343550565
+            ],
+            "avg_r2": 0.8088945279437665,
+            "std_r2": 0.017916480093663045,
+            "avg_rmse": 0.5211672903459852,
+            "std_rmse": 0.03166471230340769,
+            "avg_mae": 0.3885290781982726,
+            "std_mae": 0.03352146523346811
+        },
+        "lgb": {
+            "fold_r2s": [
+                0.8495821048888587,
+                0.8545730308855931,
+                0.8332282762784582
+            ],
+            "fold_rmses": [
+                0.4721477357486587,
+                0.4677950081906253,
+                0.46377578616821374
+            ],
+            "fold_maes": [
+                0.3738865395052486,
+                0.3342349413571709,
+                0.3262195921284489
+            ],
+            "avg_r2": 0.8457944706843034,
+            "std_r2": 0.011165091444333988,
+            "avg_rmse": 0.46790617670249923,
+            "std_rmse": 0.00418708177289414,
+            "avg_mae": 0.3447803576636228,
+            "std_mae": 0.02552329958808095
+        },
+        "cb": {
+            "fold_r2s": [
+                0.8591272371148815,
+                0.8487400010067082,
+                0.8440299623654854
+            ],
+            "fold_rmses": [
+                0.45692158428822444,
+                0.4770843311383434,
+                0.4485051662573779
+            ],
+            "fold_maes": [
+                0.35504812504506217,
+                0.33931502457066176,
+                0.31854557385331295
+            ],
+            "avg_r2": 0.8506324001623584,
+            "std_r2": 0.007724493972935503,
+            "avg_rmse": 0.460837027227982,
+            "std_rmse": 0.014686394601270445,
+            "avg_mae": 0.3376362411563456,
+            "std_mae": 0.01830909053423204
+        },
+        "ens": {
+            "fold_r2s": [
+                0.8576849280130072,
+                0.8480205429579488,
+                0.8427647935639689
+            ],
+            "fold_rmses": [
+                0.4592546964408279,
+                0.47821759498856425,
+                0.4503205427643037
+            ],
+            "fold_maes": [
+                0.3589677395520973,
+                0.3415797391172082,
+                0.3180994641283129
+            ],
+            "avg_r2": 0.8494900881783084,
+            "std_r2": 0.007567844829299542,
+            "avg_rmse": 0.4625976113978986,
+            "std_rmse": 0.014245795555476545,
+            "avg_mae": 0.33954898093253955,
+            "std_mae": 0.0205096798642013
+        }
+    }
+}

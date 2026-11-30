@@ -1,103 +1,243 @@
-raw_name,harmonized_name,state,mapping_type,parent_district,notes
-Alluri Sitharama Raju,Visakhapatnam,Andhra Pradesh,split,Visakhapatnam,Carved out of Visakhapatnam in 2022.
-Anantpur,Anantapur,Andhra Pradesh,spelling variant,,Spelling variant or capitalization difference.
-Annamayya,Y.S.R.,Andhra Pradesh,split,Y.S.R.,Carved out of Y.S.R. (Kadapa) in 2022.
-Bapatla,Guntur,Andhra Pradesh,split,Guntur,Carved out of Guntur and Prakasam in 2022.
-Eluru,West Godavari,Andhra Pradesh,split,West Godavari,Carved out of West Godavari in 2022.
-Kakinada,East Godavari,Andhra Pradesh,split,East Godavari,Carved out of East Godavari in 2022.
-Konaseema,East Godavari,Andhra Pradesh,split,East Godavari,Carved out of East Godavari in 2022.
-Nandyal,Kurnool,Andhra Pradesh,split,Kurnool,Carved out of Kurnool in 2022.
-Ntr,Krishna,Andhra Pradesh,split,Krishna,Carved out of Krishna in 2022.
-Palnadu,Guntur,Andhra Pradesh,split,Guntur,Carved out of Guntur in 2022.
-Parvathipuram Manyam,Vizianagaram,Andhra Pradesh,split,Vizianagaram,Carved out of Vizianagaram in 2022.
-Sri Potti Sriramulu Nellore,Nellore,Andhra Pradesh,rename,Nellore,Official name of Nellore district.
-Sri Sathya Sai,Anantapur,Andhra Pradesh,split,Anantapur,Carved out of Anantapur in 2022.
-Tirupati,Chittoor,Andhra Pradesh,split,Chittoor,Carved out of Chittoor and Nellore in 2022.
-Kamle,Lower Subansiri,Arunachal Pradesh,split,Lower Subansiri,Carved out of Lower Subansiri.
-Kra Daadi,Kurung Kumey,Arunachal Pradesh,split,Kurung Kumey,Carved out of Kurung Kumey.
-Lepa Rada,West Siang,Arunachal Pradesh,split,West Siang,Carved out of West Siang.
-Lower Siang,West Siang,Arunachal Pradesh,split,West Siang,Carved out of West Siang.
-Pakke Kessang,East Kameng,Arunachal Pradesh,split,East Kameng,Carved out of East Kameng.
-Shi Yomi,West Siang,Arunachal Pradesh,split,West Siang,Carved out of West Siang.
-Siang,West Siang,Arunachal Pradesh,split,West Siang,Carved out of West Siang.
-Upper Dibang Valley,Dibang Valley,Arunachal Pradesh,split,Dibang Valley,Carved out of Dibang Valley.
-Bajali,Barpeta,Assam,split,Barpeta,Carved out of Barpeta in 2020.
-Biswanath,Sonitpur,Assam,split,Sonitpur,Carved out of Sonitpur in 2015.
-Charaideo,Sivasagar,Assam,split,Sivasagar,Carved out of Sivasagar in 2015.
-Hojai,Nagaon,Assam,split,Nagaon,Carved out of Nagaon in 2015.
-Majuli,Jorhat,Assam,split,Jorhat,Carved out of Jorhat in 2016.
-South Salmara Mancachar,Dhubri,Assam,split,Dhubri,Carved out of Dhubri in 2015/2016.
-West Karbi Anglong,Karbi Anglong,Assam,split,Karbi Anglong,Carved out of Karbi Anglong in 2016.
-Bametara,Bemetara,Chhattisgarh,spelling variant,,Spelling variant or capitalization difference.
-Dakshin Bastar Dantewada,Dantewada,Chhattisgarh,rename,Dantewada,Alternative official name for Dantewada.
-Gaurela-Pendra-Marwahi,Bilaspur,Chhattisgarh,split,Bilaspur,Carved out of Bilaspur in 2020.
-Janjgir - Champa,Janjgir-Champa,Chhattisgarh,spelling variant,,Spelling variant or capitalization difference.
-Dadra & Nagar Haveli,Dadra and Nagar Haveli,Dadra And Nagar Haveli,split,Dadra and Nagar Haveli,Carved out of Dadra and Nagar Haveli.
-Dohad,Dahod,Gujarat,spelling variant,,Spelling variant or capitalization difference.
-Charki Dadri,Bhiwani,Haryana,split,Bhiwani,Carved out of Bhiwani in 2016.
-Gurugram,Gurgaon,Haryana,rename,Gurgaon,Renamed from Gurgaon to Gurugram in 2016.
-Nuh,Mewat,Haryana,split,Mewat,Carved out of Mewat.
-Baramula,Baramulla,Jammu And Kashmir,spelling variant,,Spelling variant or capitalization difference.
-Leh,Leh (Ladakh),Jammu And Kashmir,spelling variant,Leh (Ladakh),Naming variant of Leh (Ladakh).
-Punch,Poonch,Jammu And Kashmir,spelling variant,,Spelling variant or capitalization difference.
-Bagalkote,Bagalkot,Karnataka,spelling variant,,Spelling variant or capitalization difference.
-Ballari,Bellary,Karnataka,spelling variant,,Spelling variant or capitalization difference.
-Belagavi,Belgaum,Karnataka,split,Belgaum,Carved out of Belgaum.
-Bengaluru Rural,Bangalore Rural,Karnataka,split,Bangalore Rural,Carved out of Bangalore Rural.
-Chikkamagaluru,Chikmagalur,Karnataka,split,Chikmagalur,Carved out of Chikmagalur.
-Kalaburagi,Gulbarga,Karnataka,rename,Gulbarga,Renamed from Gulbarga to Kalaburagi in 2014.
-Mysuru,Mysore,Karnataka,spelling variant,,Spelling variant or capitalization difference.
-Shivamogga,Shimoga,Karnataka,split,Shimoga,Carved out of Shimoga.
-Tumakuru,Tumkur,Karnataka,spelling variant,,Spelling variant or capitalization difference.
-Vijayanagar,Bellary,Karnataka,split,Bellary,Carved out of Bellary in 2020.
-Vijayapura,Bijapur,Karnataka,rename,Bijapur,Renamed from Bijapur to Vijayapura in 2014.
-Niwari,Tikamgarh,Madhya Pradesh,split,Tikamgarh,Carved out of Tikamgarh in 2018.
-Jiribam,Imphal East,Manipur,split,Imphal East,Carved out of Imphal East.
-Kakching,Thoubal,Manipur,split,Thoubal,Carved out of Thoubal.
-Kamjong,Ukhrul,Manipur,split,Ukhrul,Carved out of Ukhrul.
-Kangpokpi,Senapati,Manipur,split,Senapati,Carved out of Senapati.
-Noney,Tamenglong,Manipur,split,Tamenglong,Carved out of Tamenglong.
-Pherzawl,Churachandpur,Manipur,split,Churachandpur,Carved out of Churachandpur.
-Tengnoupal,Chandel,Manipur,split,Chandel,Carved out of Chandel.
-Eastern West Khasi Hills,West Khasi Hills,Meghalaya,split,West Khasi Hills,Carved out of West Khasi Hills in 2021.
-Ribhoi,Ri Bhoi,Meghalaya,spelling variant,,Spelling variant or capitalization difference.
-Hnahthial,Lunglei,Mizoram,split,Lunglei,Carved out of Lunglei.
-Khawzawl,Champhai,Mizoram,split,Champhai,Carved out of Champhai.
-Lawngtlai,Lawangtlai,Mizoram,spelling variant,,Spelling variant or capitalization difference.
-Saitual,Aizawl,Mizoram,split,Aizawl,Carved out of Aizawl.
-Noklak,Tuensang,Nagaland,split,Tuensang,Carved out of Tuensang in 2017.
-Malerkotla,Sangrur,Punjab,split,Sangrur,Carved out of Sangrur in 2021.
-Sri Muktsar Sahib,Muktsar,Punjab,rename,Muktsar,Official name of Muktsar district.
-Kanchipuram,Kancheepuram,Tamil Nadu,spelling variant,,Spelling variant or capitalization difference.
-Nagapattinam,Nagappattinam,Tamil Nadu,spelling variant,,Spelling variant or capitalization difference.
-Ranipet,Vellore,Tamil Nadu,split,Vellore,Carved out of Vellore in 2019.
-Tenkasi,Tirunelveli,Tamil Nadu,split,Tirunelveli,Carved out of Tirunelveli in 2019.
-Tiruppattur,Vellore,Tamil Nadu,split,Vellore,Carved out of Vellore in 2019.
-Bhadradri Kothagudem,Khammam,Telangana,split,Khammam,Carved out of Khammam in 2016.
-Jagitial,Karimnagar,Telangana,split,Karimnagar,Carved out of Karimnagar in 2016.
-Jangoan,Warangal,Telangana,split,Warangal,Carved out of Warangal in 2016.
-Jayashankar,Warangal,Telangana,split,Warangal,Carved out of Warangal in 2016.
-Jogulamba Gadwal,Mahbubnagar,Telangana,split,Mahbubnagar,Carved out of Mahbubnagar in 2016.
-Kamareddy,Nizamabad,Telangana,split,Nizamabad,Carved out of Nizamabad in 2016.
-Kumuram Bheem Asifabad,Adilabad,Telangana,split,Adilabad,Carved out of Adilabad in 2016.
-Mahabubabad,Warangal,Telangana,split,Warangal,Carved out of Warangal in 2016.
-Mahabubnagar,Mahbubnagar,Telangana,spelling variant,,Spelling variant or capitalization difference.
-Mancherial,Adilabad,Telangana,split,Adilabad,Carved out of Adilabad in 2016.
-Mulugu,Warangal,Telangana,split,Warangal,Carved out of Warangal in 2018.
-Nagarkurnool,Mahbubnagar,Telangana,split,Mahbubnagar,Carved out of Mahbubnagar in 2016.
-Narayanpet,Mahbubnagar,Telangana,split,Mahbubnagar,Carved out of Mahbubnagar in 2019.
-Nirmal,Adilabad,Telangana,split,Adilabad,Carved out of Adilabad in 2016.
-Peddapalli,Karimnagar,Telangana,split,Karimnagar,Carved out of Karimnagar in 2016.
-Rajanna Sircilla,Karimnagar,Telangana,split,Karimnagar,Carved out of Karimnagar in 2016.
-Sangareddy,Medak,Telangana,split,Medak,Carved out of Medak in 2016.
-Siddipet,Medak,Telangana,split,Medak,Carved out of Medak in 2016.
-Suryapet,Nalgonda,Telangana,split,Nalgonda,Carved out of Nalgonda in 2016.
-Wanaparthy,Mahbubnagar,Telangana,split,Mahbubnagar,Carved out of Mahbubnagar in 2016.
-Warangal Rural,Warangal,Telangana,split,Warangal,Temporary administrative division of Warangal (re-merged in 2021).
-Warangal Urban,Warangal,Telangana,split,Warangal,Temporary administrative division of Warangal (re-merged in 2021).
-Yadadri Bhuvanagiri,Nalgonda,Telangana,split,Nalgonda,Carved out of Nalgonda in 2016.
-Bara Banki,Barabanki,Uttar Pradesh,spelling variant,,Spelling variant or capitalization difference.
-Mahrajganj,Maharajganj,Uttar Pradesh,spelling variant,,Spelling variant or capitalization difference.
-Prayagraj,Allahabad,Uttar Pradesh,rename,Allahabad,Renamed from Allahabad to Prayagraj in 2018.
-Shrawasti,Shravasti,Uttar Pradesh,spelling variant,,Spelling variant or capitalization difference.
-Siddharthnagar,Siddharth Nagar,Uttar Pradesh,spelling variant,,Spelling variant or capitalization difference.
+raw_state,raw_district,harmonized_state,harmonized_district,weight,mapping_source
+Andaman and Nicobar Islands,Nicobars,Andaman and Nicobar,Nicobar Islands,1.0,override_canonical
+Andaman and Nicobar Islands,North and middle andaman,Andaman and Nicobar,North and Middle Andaman,1.0,override_canonical
+Andaman and Nicobar Islands,South andamans,Andaman and Nicobar,South Andaman,1.0,override_canonical
+Andhra Pradesh,Alluri sitharama raju,Andhra Pradesh,East Godavari,0.380827,area_weight
+Andhra Pradesh,Alluri sitharama raju,Andhra Pradesh,Visakhapatnam,0.619173,area_weight
+Andhra Pradesh,Anakapalli,Andhra Pradesh,Visakhapatnam,1.0,area_weight
+Andhra Pradesh,Annamayya,Andhra Pradesh,Chittoor,0.415806,area_weight
+Andhra Pradesh,Annamayya,Andhra Pradesh,Y.S.R.,0.584194,area_weight
+Andhra Pradesh,Bapatla,Andhra Pradesh,Guntur,0.449335,area_weight
+Andhra Pradesh,Bapatla,Andhra Pradesh,Prakasam,0.550665,area_weight
+Andhra Pradesh,East godavari,Andhra Pradesh,East Godavari,1.0,case_normalization
+Andhra Pradesh,Eluru,Andhra Pradesh,Krishna,0.26291,area_weight
+Andhra Pradesh,Eluru,Andhra Pradesh,West Godavari,0.73709,area_weight
+Andhra Pradesh,Kadapa,Andhra Pradesh,Y.S.R.,1.0,override_canonical
+Andhra Pradesh,Kakinada,Andhra Pradesh,East Godavari,1.0,area_weight
+Andhra Pradesh,Konaseema,Andhra Pradesh,East Godavari,1.0,area_weight
+Andhra Pradesh,Nandyal,Andhra Pradesh,Kurnool,1.0,area_weight
+Andhra Pradesh,Ntr,Andhra Pradesh,Krishna,1.0,area_weight
+Andhra Pradesh,Palnadu,Andhra Pradesh,Guntur,1.0,area_weight
+Andhra Pradesh,Parvathipuram manyam,Andhra Pradesh,Srikakulam,0.252738,area_weight
+Andhra Pradesh,Parvathipuram manyam,Andhra Pradesh,Vizianagaram,0.747262,area_weight
+Andhra Pradesh,Spsr nellore,Andhra Pradesh,Nellore,1.0,override_canonical
+Andhra Pradesh,Sri sathya sai,Andhra Pradesh,Anantapur,1.0,area_weight
+Andhra Pradesh,Tirupati,Andhra Pradesh,Chittoor,0.549626,area_weight
+Andhra Pradesh,Tirupati,Andhra Pradesh,Nellore,0.450374,area_weight
+Andhra Pradesh,Visakhapatanam,Andhra Pradesh,Visakhapatnam,1.0,override_canonical
+Andhra Pradesh,West godavari,Andhra Pradesh,West Godavari,1.0,case_normalization
+Arunachal Pradesh,Dibang valley,Arunachal Pradesh,Dibang Valley,1.0,case_normalization
+Arunachal Pradesh,East kameng,Arunachal Pradesh,East Kameng,1.0,case_normalization
+Arunachal Pradesh,East siang,Arunachal Pradesh,East Siang,1.0,case_normalization
+Arunachal Pradesh,Kamle,Arunachal Pradesh,Lower Subansiri,1.0,area_weight
+Arunachal Pradesh,Kra daadi,Arunachal Pradesh,Kurung Kumey,0.758468,area_weight
+Arunachal Pradesh,Kra daadi,Arunachal Pradesh,Lower Subansiri,0.241532,area_weight
+Arunachal Pradesh,Kurung kumey,Arunachal Pradesh,Kurung Kumey,1.0,case_normalization
+Arunachal Pradesh,Leparada,Arunachal Pradesh,West Siang,1.0,override_then_area_weight
+Arunachal Pradesh,Lower dibang valley,Arunachal Pradesh,Lower Dibang Valley,1.0,case_normalization
+Arunachal Pradesh,Lower siang,Arunachal Pradesh,East Siang,0.292626,area_weight
+Arunachal Pradesh,Lower siang,Arunachal Pradesh,West Siang,0.707374,area_weight
+Arunachal Pradesh,Lower subansiri,Arunachal Pradesh,Lower Subansiri,1.0,case_normalization
+Arunachal Pradesh,Pakke kessang,Arunachal Pradesh,East Kameng,1.0,area_weight
+Arunachal Pradesh,Papum pare,Arunachal Pradesh,Papum Pare,1.0,case_normalization
+Arunachal Pradesh,Shi yomi,Arunachal Pradesh,West Siang,1.0,area_weight
+Arunachal Pradesh,Siang,Arunachal Pradesh,East Siang,0.437165,area_weight
+Arunachal Pradesh,Siang,Arunachal Pradesh,West Siang,0.562835,area_weight
+Arunachal Pradesh,Upper siang,Arunachal Pradesh,Upper Siang,1.0,case_normalization
+Arunachal Pradesh,Upper subansiri,Arunachal Pradesh,Upper Subansiri,1.0,case_normalization
+Arunachal Pradesh,West kameng,Arunachal Pradesh,West Kameng,1.0,case_normalization
+Arunachal Pradesh,West siang,Arunachal Pradesh,West Siang,1.0,case_normalization
+Assam,Biswanath,Assam,Sonitpur,1.0,area_weight
+Assam,Charaideo,Assam,Sivasagar,1.0,area_weight
+Assam,Dima hasao,Assam,Dima Hasao,1.0,case_normalization
+Assam,Hojai,Assam,Nagaon,1.0,area_weight
+Assam,Kamrup metro,Assam,Kamrup Metropolitan,1.0,override_canonical
+Assam,Karbi anglong,Assam,Karbi Anglong,1.0,case_normalization
+Assam,Majuli,Assam,Jorhat,1.0,area_weight
+Assam,Marigaon,Assam,Morigaon,1.0,override_canonical
+Assam,South salmara mancachar,Assam,Dhubri,1.0,area_weight
+Assam,West karbi anglong,Assam,Karbi Anglong,1.0,area_weight
+Bihar,Kaimur (bhabua),Bihar,Kaimur,1.0,area_weight
+Bihar,Pashchim champaran,Bihar,Pashchim Champaran,1.0,case_normalization
+Bihar,Purbi champaran,Bihar,Purba Champaran,1.0,override_canonical
+Chhattisgarh,Baloda bazar,Chhattisgarh,Baloda Bazar,1.0,case_normalization
+Chhattisgarh,Gariyaband,Chhattisgarh,Gariaband,1.0,override_canonical
+Chhattisgarh,Gaurella-pendra-marwahi,Chhattisgarh,Bilaspur,1.0,override_then_area_weight
+Chhattisgarh,Janjgir-champa,Chhattisgarh,Janjgir-Champa,1.0,case_normalization
+Chhattisgarh,Kabirdham,Chhattisgarh,Kabeerdham,1.0,override_canonical
+Chhattisgarh,Kanker,Chhattisgarh,Uttar Bastar Kanker,1.0,override_canonical
+Chhattisgarh,Khairgarh chhuikhadan gandai,Chhattisgarh,Rajnandgaon,1.0,override_canonical
+Chhattisgarh,Korea,Chhattisgarh,Koriya,1.0,override_canonical
+Chhattisgarh,Manendragarh chirimiri bharatpur,Chhattisgarh,Koriya,1.0,override_canonical
+Chhattisgarh,Mohla manpur ambagarh chouki,Chhattisgarh,Rajnandgaon,1.0,override_canonical
+Chhattisgarh,Sakti,Chhattisgarh,Janjgir-Champa,1.0,override_canonical
+Chhattisgarh,Sarangarh bilaigarh,Chhattisgarh,Raigarh,1.0,override_canonical
+Delhi,Delhi_Total,NCT of Delhi,West,1.0,override_canonical
+Goa,North goa,Goa,North Goa,1.0,case_normalization
+Goa,South goa,Goa,South Goa,1.0,case_normalization
+Gujarat,Banas kantha,Gujarat,Banas Kantha,1.0,case_normalization
+Gujarat,Chhotaudepur,Gujarat,Chhota Udaipur,1.0,override_canonical
+Gujarat,Dang,Gujarat,The Dangs,1.0,override_canonical
+Gujarat,Devbhumi dwarka,Gujarat,Devbhumi Dwarka,1.0,case_normalization
+Gujarat,Dohad,Gujarat,Dahod,1.0,override_canonical
+Gujarat,Gir somnath,Gujarat,Gir Somnath,1.0,case_normalization
+Gujarat,Panch mahals,Gujarat,Panch Mahals,1.0,case_normalization
+Gujarat,Sabar kantha,Gujarat,Sabar Kantha,1.0,case_normalization
+Haryana,Charki dadri,Haryana,Bhiwani,1.0,area_weight
+Himachal Pradesh,Lahul and spiti,Himachal Pradesh,Lahul & Spiti,1.0,override_canonical
+Jammu and Kashmir,Bandipora,Jammu and Kashmir,Bandipore,1.0,override_canonical
+Jammu and Kashmir,Leh ladakh,Jammu and Kashmir,Leh (Ladakh),1.0,override_canonical
+Jammu and Kashmir,Rajauri,Jammu and Kashmir,Rajouri,1.0,override_canonical
+Jammu and Kashmir,Shopian,Jammu and Kashmir,Shupiyan,1.0,override_canonical
+Jharkhand,East singhbum,Jharkhand,Purbi Singhbhum,1.0,override_canonical
+Jharkhand,Koderma,Jharkhand,Kodarma,1.0,override_canonical
+Jharkhand,Sahebganj,Jharkhand,Sahibganj,1.0,override_canonical
+Jharkhand,Saraikela kharsawan,Jharkhand,Saraikela-kharsawan,1.0,override_canonical
+Jharkhand,West singhbhum,Jharkhand,Pashchimi Singhbhum,1.0,override_canonical
+Karnataka,Bangalore rural,Karnataka,Bangalore Rural,1.0,case_normalization
+Karnataka,Bengaluru urban,Karnataka,Bangalore,1.0,override_canonical
+Karnataka,Chamarajanagar,Karnataka,Chamrajnagar,1.0,override_canonical
+Karnataka,Chikballapur,Karnataka,Chikballapura,1.0,override_canonical
+Karnataka,Dakshin kannad,Karnataka,Dakshina Kannada,1.0,override_canonical
+Karnataka,Davangere,Karnataka,Davanagere,1.0,override_canonical
+Karnataka,Uttar kannad,Karnataka,Uttara Kannada,1.0,override_canonical
+Karnataka,Vijayanagar,Karnataka,Bellary,1.0,area_weight
+Ladakh,Kargil,Jammu and Kashmir,Kargil,1.0,override_canonical
+Ladakh,Leh ladakh,Jammu and Kashmir,Leh (Ladakh),1.0,override_canonical
+Madhya Pradesh,Agar malwa,Madhya Pradesh,Agar Malwa,1.0,case_normalization
+Madhya Pradesh,Khandwa,Madhya Pradesh,East Nimar,1.0,override_canonical
+Madhya Pradesh,Khargone,Madhya Pradesh,West Nimar,1.0,override_canonical
+Madhya Pradesh,Narsinghpur,Madhya Pradesh,Narsimhapur,1.0,override_canonical
+Madhya Pradesh,Niwari,Madhya Pradesh,Tikamgarh,1.0,area_weight
+Maharashtra,Ahilyanagar,Maharashtra,Ahmadnagar,1.0,override_canonical
+Maharashtra,Beed,Maharashtra,Bid,1.0,override_canonical
+Maharashtra,Buldhana,Maharashtra,Buldana,1.0,override_canonical
+Maharashtra,Chhatrapati Sambhajinagar,Maharashtra,Aurangabad,1.0,override_canonical
+Maharashtra,Dharashiv,Maharashtra,Osmanabad,1.0,override_canonical
+Maharashtra,Gadchiroli,Maharashtra,Garhchiroli,1.0,area_weight
+Maharashtra,Gondia,Maharashtra,Gondiya,1.0,override_canonical
+Maharashtra,Mumbai,Maharashtra,Mumbai City,1.0,area_weight
+Maharashtra,Mumbai suburban,Maharashtra,Mumbai Suburban,1.0,case_normalization
+Maharashtra,Raigad,Maharashtra,Raigarh,1.0,override_canonical
+Manipur,Imphal east,Manipur,Imphal East,1.0,case_normalization
+Manipur,Imphal west,Manipur,Imphal West,1.0,case_normalization
+Meghalaya,East garo hills,Meghalaya,East Garo Hills,1.0,case_normalization
+Meghalaya,East jaintia hills,Meghalaya,Jaintia Hills,1.0,area_weight
+Meghalaya,East khasi hills,Meghalaya,East Khasi Hills,1.0,case_normalization
+Meghalaya,North garo hills,Meghalaya,North Garo Hills,1.0,case_normalization
+Meghalaya,Ri bhoi,Meghalaya,Ri Bhoi,1.0,case_normalization
+Meghalaya,South garo hills,Meghalaya,South Garo Hills,1.0,case_normalization
+Meghalaya,South west garo hills,Meghalaya,South West Garo Hills,1.0,case_normalization
+Meghalaya,South west khasi hills,Meghalaya,South West Khasi Hills,1.0,case_normalization
+Meghalaya,West garo hills,Meghalaya,West Garo Hills,1.0,case_normalization
+Meghalaya,West jaintia hills,Meghalaya,Jaintia Hills,1.0,area_weight
+Meghalaya,West khasi hills,Meghalaya,West Khasi Hills,1.0,case_normalization
+Mizoram,Hnahthial,Mizoram,Lunglei,1.0,area_weight
+Mizoram,Khawzawl,Mizoram,Champhai,1.0,area_weight
+Mizoram,Lawngtlai,Mizoram,Lawangtlai,1.0,override_canonical
+Mizoram,Saitual,Mizoram,Aizawl,0.416074,area_weight
+Mizoram,Saitual,Mizoram,Champhai,0.583926,area_weight
+Nagaland,Chumoukedima,Nagaland,Dimapur,1.0,override_canonical
+Nagaland,Noklak,Nagaland,Tuensang,1.0,area_weight
+Nagaland,Nuiland,Nagaland,Dimapur,1.0,override_canonical
+Nagaland,Shamator,Nagaland,Tuensang,1.0,override_canonical
+Nagaland,Tseminyu,Nagaland,Kohima,1.0,override_canonical
+Odisha,Boudh,Odisha,Bauda,1.0,override_canonical
+Odisha,Deogarh,Odisha,Debagarh,1.0,area_weight
+Odisha,Nabarangpur,Odisha,Nabarangapur,1.0,override_canonical
+Odisha,Sonepur,Odisha,Subarnapur,1.0,area_weight
+Puducherry,Pondicherry,Puducherry,Puducherry,1.0,override_canonical
+Punjab,Fatehgarh sahib,Punjab,Fatehgarh Sahib,1.0,case_normalization
+Punjab,Firozepur,Punjab,Firozpur,1.0,override_canonical
+Punjab,Malerkotla,Punjab,Sangrur,1.0,area_weight
+Punjab,Nawanshahr,Punjab,Shahid Bhagat Singh Nagar,1.0,override_canonical
+Punjab,S.a.s nagar,Punjab,Sahibzada Ajit Singh Nagar,1.0,override_canonical
+Punjab,Tarn taran,Punjab,Tarn Taran,1.0,case_normalization
+Rajasthan,Chittorgarh,Rajasthan,Chittaurgarh,1.0,override_canonical
+Rajasthan,Dholpur,Rajasthan,Dhaulpur,1.0,override_canonical
+Rajasthan,Jalore,Rajasthan,Jalor,1.0,override_canonical
+Rajasthan,Jhunjhunu,Rajasthan,Jhunjhunun,1.0,override_canonical
+Rajasthan,Sawai madhopur,Rajasthan,Sawai Madhopur,1.0,case_normalization
+Sikkim,Gangtok,Sikkim,East Sikkim,1.0,override_canonical
+Sikkim,Geyzing,Sikkim,West Sikkim,1.0,override_canonical
+Sikkim,Mangan,Sikkim,North Sikkim,1.0,override_canonical
+Sikkim,Namchi,Sikkim,South Sikkim,1.0,override_canonical
+Sikkim,Pakyong,Sikkim,East Sikkim,1.0,override_canonical
+Sikkim,Soreng,Sikkim,West Sikkim,1.0,override_canonical
+Tamil Nadu,Chengalpattu,Tamil Nadu,Kancheepuram,1.0,area_weight
+Tamil Nadu,Kallakurichi,Tamil Nadu,Viluppuram,1.0,override_then_area_weight
+Tamil Nadu,Kanchipuram,Tamil Nadu,Kancheepuram,1.0,override_canonical
+Tamil Nadu,Mayiladuthurai,Tamil Nadu,Nagappattinam,1.0,area_weight
+Tamil Nadu,Nagapattinam,Tamil Nadu,Nagappattinam,1.0,override_canonical
+Tamil Nadu,Ranipet,Tamil Nadu,Vellore,1.0,area_weight
+Tamil Nadu,The nilgiris,Tamil Nadu,The Nilgiris,1.0,case_normalization
+Tamil Nadu,Thenkasi,Tamil Nadu,Tirunelveli,1.0,override_then_area_weight
+Tamil Nadu,Thoothukudi,Tamil Nadu,Thoothukkudi,1.0,override_canonical
+Tamil Nadu,Tirupathur,Tamil Nadu,Vellore,1.0,override_then_area_weight
+Tamil Nadu,Villupuram,Tamil Nadu,Viluppuram,1.0,override_canonical
+Tamil Nadu,Virudhunagar,Tamil Nadu,Virudunagar,1.0,area_weight
+Telangana,Bhadradri,Telangana,Khammam,1.0,override_then_area_weight
+Telangana,Jagitial,Telangana,Karimnagar,1.0,area_weight
+Telangana,Jangoan,Telangana,Warangal,1.0,area_weight
+Telangana,Jayashankar,Telangana,Karimnagar,0.604055,area_weight
+Telangana,Jayashankar,Telangana,Warangal,0.395945,area_weight
+Telangana,Jogulamba,Telangana,Mahbubnagar,1.0,override_then_area_weight
+Telangana,Kamareddy,Telangana,Nizamabad,1.0,area_weight
+Telangana,Komaram bheem asifabad,Telangana,Adilabad,1.0,override_then_area_weight
+Telangana,Mahabubabad,Telangana,Warangal,1.0,area_weight
+Telangana,Mancherial,Telangana,Adilabad,1.0,area_weight
+Telangana,Medchal,Telangana,Ranga Reddy,1.0,override_then_area_weight
+Telangana,Mulugu,Telangana,Khammam,0.306959,area_weight
+Telangana,Mulugu,Telangana,Warangal,0.693041,area_weight
+Telangana,Nagarkurnool,Telangana,Mahbubnagar,1.0,area_weight
+Telangana,Narayanapet,Telangana,Mahbubnagar,1.0,override_then_area_weight
+Telangana,Nirmal,Telangana,Adilabad,1.0,area_weight
+Telangana,Peddapalli,Telangana,Karimnagar,1.0,area_weight
+Telangana,Rajanna,Telangana,Karimnagar,1.0,override_then_area_weight
+Telangana,Rangareddi,Telangana,Ranga Reddy,1.0,override_canonical
+Telangana,Sangareddy,Telangana,Medak,1.0,area_weight
+Telangana,Siddipet,Telangana,Karimnagar,0.233667,area_weight
+Telangana,Siddipet,Telangana,Medak,0.766333,area_weight
+Telangana,Suryapet,Telangana,Nalgonda,1.0,area_weight
+Telangana,Vikarabad,Telangana,Ranga Reddy,1.0,area_weight
+Telangana,Wanaparthy,Telangana,Mahbubnagar,1.0,area_weight
+Telangana,Warangal urban,Telangana,Warangal,1.0,area_weight
+Telangana,Yadadri,Telangana,Nalgonda,1.0,override_then_area_weight
+The Dadra & Nagar Haveli and Daman and Diu,Dadra and Nagar Haveli,Dadra and Nagar Haveli,Dadra and Nagar Haveli,1.0,override_canonical
+The Dadra & Nagar Haveli and Daman and Diu,Daman,Daman and Diu,Daman,1.0,override_canonical
+Tripura,North tripura,Tripura,North Tripura,1.0,case_normalization
+Tripura,Sepahijala,Tripura,Sipahijala,1.0,override_canonical
+Tripura,South tripura,Tripura,South Tripura,1.0,case_normalization
+Tripura,Unakoti,Tripura,Unokoti,1.0,override_canonical
+Tripura,West tripura,Tripura,West Tripura,1.0,case_normalization
+Uttar Pradesh,Ambedkar nagar,Uttar Pradesh,Ambedkar Nagar,1.0,case_normalization
+Uttar Pradesh,Gautam buddha nagar,Uttar Pradesh,Gautam Buddha Nagar,1.0,case_normalization
+Uttar Pradesh,Kanpur dehat,Uttar Pradesh,Kanpur Dehat,1.0,case_normalization
+Uttar Pradesh,Kanpur nagar,Uttar Pradesh,Kanpur Nagar,1.0,case_normalization
+Uttar Pradesh,Kheri,Uttar Pradesh,Lakhimpur Kheri,1.0,area_weight
+Uttar Pradesh,Kushi nagar,Uttar Pradesh,Kushinagar,1.0,override_canonical
+Uttar Pradesh,Rae bareli,Uttar Pradesh,Rae Bareli,1.0,case_normalization
+Uttar Pradesh,Sant kabeer nagar,Uttar Pradesh,Sant Kabir Nagar,1.0,override_canonical
+Uttar Pradesh,Sant ravidas nagar,Uttar Pradesh,Sant Ravi Das Nagar,1.0,override_canonical
+Uttar Pradesh,Siddharth nagar,Uttar Pradesh,Siddharth Nagar,1.0,case_normalization
+Uttarakhand,Haridwar,Uttarakhand,Hardwar,1.0,override_canonical
+Uttarakhand,Pauri garhwal,Uttarakhand,Garhwal,1.0,override_canonical
+Uttarakhand,Rudra prayag,Uttarakhand,Rudraprayag,1.0,override_canonical
+Uttarakhand,Tehri garhwal,Uttarakhand,Tehri Garhwal,1.0,case_normalization
+Uttarakhand,Udam singh nagar,Uttarakhand,Udham Singh Nagar,1.0,override_canonical
+Uttarakhand,Uttar kashi,Uttarakhand,Uttarkashi,1.0,override_canonical
+West Bengal,24 paraganas north,West Bengal,North 24 Parganas,1.0,override_canonical
+West Bengal,24 paraganas south,West Bengal,South 24 Parganas,1.0,override_canonical
+West Bengal,Coochbehar,West Bengal,Koch Bihar,1.0,override_canonical
+West Bengal,Darjeeling,West Bengal,Darjiling,1.0,override_canonical
+West Bengal,Dinajpur dakshin,West Bengal,Dakshin Dinajpur,1.0,override_canonical
+West Bengal,Dinajpur uttar,West Bengal,Uttar Dinajpur,1.0,override_canonical
+West Bengal,Hooghly,West Bengal,Hugli,1.0,area_weight
+West Bengal,Howrah,West Bengal,Haora,1.0,area_weight
+West Bengal,Jhargram,West Bengal,Pashchim Medinipur,1.0,area_weight
+West Bengal,Kalimpong,West Bengal,Darjiling,1.0,area_weight
+West Bengal,Medinipur east,West Bengal,Purba Medinipur,1.0,override_canonical
+West Bengal,Medinipur west,West Bengal,Pashchim Medinipur,1.0,area_weight
+West Bengal,Paschim bardhaman,West Bengal,Barddhaman,1.0,area_weight
+West Bengal,Purba bardhaman,West Bengal,Barddhaman,1.0,area_weight
+West Bengal,Purulia,West Bengal,Puruliya,1.0,override_canonical

@@ -1,0 +1,18 @@
+{
+    "val_optimal_weights": {
+        "xgb": 0.46,
+        "lgb": 0.3618,
+        "cb": 0.1782
+    },
+    "val_optimal_val_r2": 0.753289301994144,
+    "val_optimal_test_avg_r2": 0.7409106960735897,
+    "val_optimal_test_fold_r2s": [
+        0.7722301723776803,
+        0.7567578764655271,
+        0.6937440393775618
+    ],
+    "robust_ensemble_val_r2": 0.7500439437803328,
+    "robust_ensemble_test_avg_r2": 0.7448686972926492,
+    "catboost_val_r2": 0.7476791725252145,
+    "catboost_test_avg_r2": 0.7442752941784768
+}

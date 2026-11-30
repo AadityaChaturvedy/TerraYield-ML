@@ -4,6 +4,7 @@ Runs the out-of-time chronological CV, gathers validation predictions for
 XGBoost, LightGBM, and CatBoost, and performs a grid search to find the
 blend weights that maximize ensemble validation R² (or minimize RMSE).
 """
+import json
 import numpy as np
 import pandas as pd
 from sklearn.metrics import r2_score, mean_squared_error
@@ -16,7 +17,7 @@ warnings.filterwarnings('ignore')
 # Add parent directory to path to allow import of src
 sys.path.append(str(pathlib.Path(__file__).parent.parent.resolve()))
 
-from src.config import CROP_PROFILES
+from src.config import CROP_PROFILES, PROJECT_ROOT, YIELD_THRESHOLDS
 from src.data_loader import load_and_preprocess
 from src.features import build_feature_list
 from src.models import get_cv_folds, clip_target_by_state, fit_models
@@ -79,7 +80,11 @@ def main():
         X_test, y_test = X[test_mask].copy(), y[test_mask].copy()
 
         # Clip training target
-        y_train = clip_target_by_state(df[train_mask], X_train, y_train, target_col, profile["clipping_quantile"])
+        max_threshold = YIELD_THRESHOLDS.get(profile["crop_name"], 15.0)
+        y_train = clip_target_by_state(
+            df[train_mask], X_train, y_train, target_col,
+            profile["clipping_quantile"], max_yield_threshold=max_threshold
+        )
 
         # Train models
         preds = fit_models(
@@ -169,6 +174,38 @@ def main():
     print(f"Empirical validation performance loss of using default: Delta R² = {delta_r2:.6f}")
     print("\nConclusion: The 80% CatBoost / 10% XGBoost / 10% LightGBM split is highly optimal, lying within ")
     print("0.001 R² of the mathematical optimum while offering excellent structural model diversity.")
+
+    results_dir = PROJECT_ROOT / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
+    out_path = results_dir / "ensemble_weight_optimization.json"
+    payload = {
+        "crop_profile": crop_name,
+        "n_validation_samples": int(len(y_val_true)),
+        "individual_validation_performance": {
+            "xgb": {"r2": float(r2_score(y_val_true, p_xgb)), "rmse": float(np.sqrt(mean_squared_error(y_val_true, p_xgb)))},
+            "lgb": {"r2": float(r2_score(y_val_true, p_lgb)), "rmse": float(np.sqrt(mean_squared_error(y_val_true, p_lgb)))},
+            "cb": {"r2": float(r2_score(y_val_true, p_cb)), "rmse": float(np.sqrt(mean_squared_error(y_val_true, p_cb)))},
+        },
+        "optimal_weights": {
+            "xgb": float(round(best_weights[0], 4)),
+            "lgb": float(round(best_weights[1], 4)),
+            "cb": float(round(best_weights[2], 4)),
+            "r2": float(best_r2),
+            "rmse": float(best_rmse),
+        },
+        "default_weights": {
+            "xgb": 0.10,
+            "lgb": 0.10,
+            "cb": 0.80,
+            "r2": float(default_r2),
+            "rmse": float(default_rmse),
+        },
+        "delta_r2_optimal_minus_default": float(delta_r2),
+        "top_10_combinations": df_res.head(10).to_dict(orient="records"),
+    }
+    with open(out_path, "w") as f:
+        json.dump(payload, f, indent=4)
+    print(f"Saved weight optimization results to {out_path}")
 
 if __name__ == "__main__":
     main()

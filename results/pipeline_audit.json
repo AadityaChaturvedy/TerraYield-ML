@@ -1,0 +1,523 @@
+{
+    "arhar_tur": {
+        "raw_file": "crop_arhar_tur_season_year_wide.csv",
+        "harmonized_file": "crop_arhar_tur_season_year_wide_harmonized.csv",
+        "raw_rows": 12069,
+        "raw_districts": 671,
+        "harmonized_rows": 11809,
+        "harmonized_districts": 602,
+        "raw_total_area": 96521935.33,
+        "harmonized_total_area": 96521935.33,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 73409739.92,
+        "harmonized_total_production": 73409739.92,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Kharif_Yield": {
+                "count": 1,
+                "max_before": 9.0591,
+                "threshold": 8.0
+            },
+            "Winter_Yield": {
+                "count": 1,
+                "max_before": 270.0,
+                "threshold": 8.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 8.0,
+        "max_yield_after_clean": 8.0,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 11809,
+        "final_districts": 602
+    },
+    "banana": {
+        "raw_file": "crop_banana_season_year_wide.csv",
+        "harmonized_file": "crop_banana_season_year_wide_harmonized.csv",
+        "raw_rows": 5138,
+        "raw_districts": 429,
+        "harmonized_rows": 4967,
+        "harmonized_districts": 388,
+        "raw_total_area": 8124567.43,
+        "harmonized_total_area": 8124567.43,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 260630062.46,
+        "harmonized_total_production": 260630062.45999998,
+        "prod_conservation_rel_err": 1.143472173025673e-16,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Year_Yield": {
+                "count": 15,
+                "max_before": 258.069,
+                "threshold": 120.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 120.0,
+        "max_yield_after_clean": 117.565,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 4967,
+        "final_districts": 388
+    },
+    "coconut": {
+        "raw_file": "crop_coconut_season_year_wide.csv",
+        "harmonized_file": "crop_coconut_season_year_wide_harmonized.csv",
+        "raw_rows": 3346,
+        "raw_districts": 188,
+        "harmonized_rows": 3277,
+        "harmonized_districts": 159,
+        "raw_total_area": 44753539.58,
+        "harmonized_total_area": 44753539.58,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 355931215035.0,
+        "harmonized_total_production": 355931215035.0,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {},
+        "dropped_empty_cols": [
+            "Rabi_Area",
+            "Rabi_Production",
+            "Rabi_Yield",
+            "Autumn_Area",
+            "Autumn_Production",
+            "Autumn_Yield",
+            "Winter_Area",
+            "Winter_Production",
+            "Winter_Yield",
+            "Summer_Area",
+            "Summer_Production",
+            "Summer_Yield"
+        ],
+        "yield_threshold": 100.0,
+        "max_yield_after_clean": 43.9583,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 3277,
+        "final_districts": 159
+    },
+    "cotton_lint": {
+        "raw_file": "crop_cotton_lint_season_year_wide.csv",
+        "harmonized_file": "crop_cotton_lint_season_year_wide_harmonized.csv",
+        "raw_rows": 7024,
+        "raw_districts": 474,
+        "harmonized_rows": 6822,
+        "harmonized_districts": 422,
+        "raw_total_area": 270574251.90000004,
+        "harmonized_total_area": 270574251.9,
+        "area_conservation_rel_err": 2.202894191034096e-16,
+        "raw_total_production": 576809813.93,
+        "harmonized_total_production": 576809813.9299998,
+        "prod_conservation_rel_err": 2.0667000919864404e-16,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Kharif_Yield": {
+                "count": 1,
+                "max_before": 34.1429,
+                "threshold": 15.0
+            },
+            "Year_Yield": {
+                "count": 23,
+                "max_before": 300.0,
+                "threshold": 15.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 15.0,
+        "max_yield_after_clean": 12.9582,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 6822,
+        "final_districts": 422
+    },
+    "ginger": {
+        "raw_file": "crop_ginger_season_year_wide.csv",
+        "harmonized_file": "crop_ginger_season_year_wide_harmonized.csv",
+        "raw_rows": 5324,
+        "raw_districts": 459,
+        "harmonized_rows": 5219,
+        "harmonized_districts": 413,
+        "raw_total_area": 2138025.51,
+        "harmonized_total_area": 2138025.5100000002,
+        "area_conservation_rel_err": 2.1779968720192646e-16,
+        "raw_total_production": 20793033.49,
+        "harmonized_total_production": 20793033.49,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {},
+        "dropped_empty_cols": [],
+        "yield_threshold": 50.0,
+        "max_yield_after_clean": 48.0,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 5219,
+        "final_districts": 413
+    },
+    "groundnut": {
+        "raw_file": "crop_groundnut_season_year_wide.csv",
+        "harmonized_file": "crop_groundnut_season_year_wide_harmonized.csv",
+        "raw_rows": 10408,
+        "raw_districts": 603,
+        "harmonized_rows": 10180,
+        "harmonized_districts": 543,
+        "raw_total_area": 150196370.79000002,
+        "harmonized_total_area": 150196370.79000002,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 196077571.53,
+        "harmonized_total_production": 196077571.53,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Kharif_Yield": {
+                "count": 1,
+                "max_before": 49.0,
+                "threshold": 10.0
+            },
+            "Year_Yield": {
+                "count": 2,
+                "max_before": 599.0,
+                "threshold": 10.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 10.0,
+        "max_yield_after_clean": 8.5068,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 10180,
+        "final_districts": 543
+    },
+    "maize": {
+        "raw_file": "crop_maize_season_year_wide.csv",
+        "harmonized_file": "crop_maize_season_year_wide_harmonized.csv",
+        "raw_rows": 14486,
+        "raw_districts": 728,
+        "harmonized_rows": 14179,
+        "harmonized_districts": 649,
+        "raw_total_area": 211150637.67000002,
+        "harmonized_total_area": 211150637.67000002,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 552674747.2199999,
+        "harmonized_total_production": 552674747.2199999,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Kharif_Yield": {
+                "count": 8,
+                "max_before": 22.3784,
+                "threshold": 15.0
+            },
+            "Autumn_Yield": {
+                "count": 6,
+                "max_before": 1494.0,
+                "threshold": 15.0
+            },
+            "Year_Yield": {
+                "count": 1,
+                "max_before": 25.6771,
+                "threshold": 15.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 15.0,
+        "max_yield_after_clean": 15.0,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 14179,
+        "final_districts": 649
+    },
+    "onion": {
+        "raw_file": "crop_onion_season_year_wide.csv",
+        "harmonized_file": "crop_onion_season_year_wide_harmonized.csv",
+        "raw_rows": 9544,
+        "raw_districts": 584,
+        "harmonized_rows": 9362,
+        "harmonized_districts": 540,
+        "raw_total_area": 11502710.17,
+        "harmonized_total_area": 11502710.17,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 154252076.67,
+        "harmonized_total_production": 154252076.67,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Rabi_Yield": {
+                "count": 6,
+                "max_before": 362.0,
+                "threshold": 100.0
+            },
+            "Kharif_Yield": {
+                "count": 2,
+                "max_before": 4070.0,
+                "threshold": 100.0
+            },
+            "Year_Yield": {
+                "count": 2,
+                "max_before": 2150.0,
+                "threshold": 100.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 100.0,
+        "max_yield_after_clean": 100.0,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 9362,
+        "final_districts": 540
+    },
+    "potato": {
+        "raw_file": "crop_potato_season_year_wide.csv",
+        "harmonized_file": "crop_potato_season_year_wide_harmonized.csv",
+        "raw_rows": 10568,
+        "raw_districts": 604,
+        "harmonized_rows": 10447,
+        "harmonized_districts": 559,
+        "raw_total_area": 36466967.09,
+        "harmonized_total_area": 36466967.09,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 766561597.8,
+        "harmonized_total_production": 766561597.8,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Rabi_Yield": {
+                "count": 1,
+                "max_before": 153.0757,
+                "threshold": 100.0
+            },
+            "Year_Yield": {
+                "count": 4,
+                "max_before": 311.0196,
+                "threshold": 100.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 100.0,
+        "max_yield_after_clean": 100.0,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 10447,
+        "final_districts": 559
+    },
+    "rice": {
+        "raw_file": "crop_rice_season_year_wide.csv",
+        "harmonized_file": "crop_rice_season_year_wide_harmonized.csv",
+        "raw_rows": 15211,
+        "raw_districts": 730,
+        "harmonized_rows": 14898,
+        "harmonized_districts": 649,
+        "raw_total_area": 1148270365.4399998,
+        "harmonized_total_area": 1148270365.44,
+        "area_conservation_rel_err": 2.0763278952183366e-16,
+        "raw_total_production": 2683406058.77,
+        "harmonized_total_production": 2683406058.77,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Kharif_Yield": {
+                "count": 9,
+                "max_before": 223.7273,
+                "threshold": 10.0
+            },
+            "Autumn_Yield": {
+                "count": 2,
+                "max_before": 10.5072,
+                "threshold": 10.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 10.0,
+        "max_yield_after_clean": 9.8861,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 14898,
+        "final_districts": 649
+    },
+    "soyabean": {
+        "raw_file": "crop_soyabean_season_year_wide.csv",
+        "harmonized_file": "crop_soyabean_season_year_wide_harmonized.csv",
+        "raw_rows": 5854,
+        "raw_districts": 454,
+        "harmonized_rows": 5676,
+        "harmonized_districts": 404,
+        "raw_total_area": 242543585.87,
+        "harmonized_total_area": 242543585.87,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 252080219.64,
+        "harmonized_total_production": 252080219.64,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Kharif_Yield": {
+                "count": 3,
+                "max_before": 11.4444,
+                "threshold": 8.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 8.0,
+        "max_yield_after_clean": 7.92,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 5676,
+        "final_districts": 404
+    },
+    "sugarcane": {
+        "raw_file": "crop_sugarcane_season_year_wide.csv",
+        "harmonized_file": "crop_sugarcane_season_year_wide_harmonized.csv",
+        "raw_rows": 12456,
+        "raw_districts": 673,
+        "harmonized_rows": 12230,
+        "harmonized_districts": 603,
+        "raw_total_area": 120749516.6,
+        "harmonized_total_area": 120749516.6,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 9012984469.05,
+        "harmonized_total_production": 9012984469.05,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Year_Yield": {
+                "count": 32,
+                "max_before": 2247.5333,
+                "threshold": 250.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 250.0,
+        "max_yield_after_clean": 242.6579,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 12230,
+        "final_districts": 603
+    },
+    "tobacco": {
+        "raw_file": "crop_tobacco_season_year_wide.csv",
+        "harmonized_file": "crop_tobacco_season_year_wide_harmonized.csv",
+        "raw_rows": 3843,
+        "raw_districts": 373,
+        "harmonized_rows": 3777,
+        "harmonized_districts": 340,
+        "raw_total_area": 9855148.58,
+        "harmonized_total_area": 9855148.58,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 17470582.6,
+        "harmonized_total_production": 17470582.6,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Rabi_Yield": {
+                "count": 2,
+                "max_before": 40.0,
+                "threshold": 10.0
+            }
+        },
+        "dropped_empty_cols": [
+            "Autumn_Area",
+            "Autumn_Production",
+            "Autumn_Yield",
+            "Winter_Area",
+            "Winter_Production",
+            "Winter_Yield"
+        ],
+        "yield_threshold": 10.0,
+        "max_yield_after_clean": 8.0,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 3777,
+        "final_districts": 340
+    },
+    "turmeric": {
+        "raw_file": "crop_turmeric_season_year_wide.csv",
+        "harmonized_file": "crop_turmeric_season_year_wide_harmonized.csv",
+        "raw_rows": 6682,
+        "raw_districts": 509,
+        "harmonized_rows": 6507,
+        "harmonized_districts": 465,
+        "raw_total_area": 3944299.1399999997,
+        "harmonized_total_area": 3944299.1399999997,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 17428370.13,
+        "harmonized_total_production": 17428370.13,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {
+            "Kharif_Yield": {
+                "count": 1,
+                "max_before": 964.8,
+                "threshold": 30.0
+            },
+            "Year_Yield": {
+                "count": 5,
+                "max_before": 43.871,
+                "threshold": 30.0
+            }
+        },
+        "dropped_empty_cols": [],
+        "yield_threshold": 30.0,
+        "max_yield_after_clean": 30.0,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 6507,
+        "final_districts": 465
+    },
+    "wheat": {
+        "raw_file": "crop_wheat_season_year_wide.csv",
+        "harmonized_file": "crop_wheat_season_year_wide_harmonized.csv",
+        "raw_rows": 12853,
+        "raw_districts": 645,
+        "harmonized_rows": 12718,
+        "harmonized_districts": 594,
+        "raw_total_area": 769318928.25,
+        "harmonized_total_area": 769318928.25,
+        "area_conservation_rel_err": 0.0,
+        "raw_total_production": 2389657617.8600006,
+        "harmonized_total_production": 2389657617.8600006,
+        "prod_conservation_rel_err": 0.0,
+        "climate_match_pct": 100.0,
+        "neighbors_match_pct": 100.0,
+        "outliers_clipped": {},
+        "dropped_empty_cols": [
+            "Autumn_Area",
+            "Autumn_Production",
+            "Autumn_Yield"
+        ],
+        "yield_threshold": 10.0,
+        "max_yield_after_clean": 7.4615,
+        "min_yield_after_clean": 0.0,
+        "sentinel_neg1_count": 0,
+        "duplicate_rows": 0,
+        "final_rows": 12718,
+        "final_districts": 594
+    }
+}
