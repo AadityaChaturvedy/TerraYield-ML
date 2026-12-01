@@ -12,7 +12,7 @@ TerraYield-ML is a production-grade, highly reproducible machine learning framew
 2. **Comprehensive Crop Portability**: Native config-driven support for **15 crop profiles** spanning Kharif (monsoon), Rabi (winter), and Whole-Year cropping seasons.
 3. **Advanced Climatological Feature Engineering**:
    - **Climatological Anomalies (Z-scores)**: Rolling district-level expanding mean and standard deviation for weather/satellite data to capture localized drought, heatwaves, or surplus moisture.
-   - **Crop Water Stress Index (CWSI) Proxy**: Integrates Temp, Precip, and Layer 2 (7–28 cm) Soil moisture anomalies per month: $\text{CWSI}_m = \text{Temp}_m^Z - (\text{Precip}_m^Z + \text{Soil\_L2}_m^Z)$.
+   - **Crop Water Stress Index (CWSI) Proxy**: Integrates Temp, Precip, and Layer 2 (7–28 cm) Soil moisture anomalies per month: $`\text{CWSI}_m = \text{Temp}_m^Z - (\text{Precip}_m^Z + \text{Soil\_L2}_m^Z)`$.
    - **Optional Ablation Flags**: Supports optional dynamic phenological alignment (`--include_phenology`) and a pre/post-2000 sensor flag (`--include_sensor_flag`); both are disabled in the canonical 114-feature run (requiring `Lag3` drops 1997–1999 burn-in rows prior to model fitting).
    - **Spatial Adjacency Lag**: Incorporates prior-year (`y - 1`) yield signals from neighboring districts using the 666-district GADM contiguity graph (`district_neighbors.json`).
 4. **Candidate GBDT & Fixed Blend Architecture**: Evaluates **CatBoost**, **XGBoost**, and **LightGBM** with train-only state-level target clipping (99th percentile), selecting **CatBoost** (single model or fixed 80/10/10 CatBoost-anchored blend) after showing that validation-tuned blending weights overfit narrow two-year windows.
@@ -47,7 +47,7 @@ Boundary harmonization prevents spatial error leakage due to changing district b
 ![Harmonization vs Raw Trajectory](plots/harmonization_vs_raw_trajectory.png)
 *Figure 2: Performance trajectory showing the R² generalization gap between harmonized boundary maps and raw boundary models.*
 
-Stacked ensembles are validated chronological-optimally:
+Fixed blending weights generalize better than validation-tuned weights across chronological folds:
 
 ![Ensemble Overfitting vs Single Learner Generalization](plots/ensemble_vs_single_generalization.png)
 *Figure 3: Overfitting trajectory comparing a multi-model validation-optimal blend vs. a single robust learner (CatBoost) on the unseen test set.*
@@ -60,39 +60,42 @@ Stacked ensembles are validated chronological-optimally:
 * **Historical Boundary Mapping**: Standardized district names across historical boundaries (1997–2022) to prevent spatial mismatch due to district reorganizations, using the mapped district dictionary.
 * **Target Yield Outlier Clipping**: Clipped extreme values at the state-specific 99th percentile to prevent administrative reporting errors from skewing tree splits.
 * **Expanding Climatology & Z-Scores**: For every climate and remote sensing feature, computed district-specific expanding means and standard deviations using only historical data prior to the target year. Derived Z-score anomalies as:
-  $$
+
+  ```math
   Z_{d, y, m} = \frac{x_{d, y, m} - \mu_{d, \lt y, m}}{\sigma_{d, \lt y, m} + \epsilon}
-  $$
-  where $d$ is the district, $y$ is the year, and $m$ is the month.
+  ```
+
+  where *d* is the district, *y* is the year, and *m* is the month.
+
+![Sankey Diagram of Boundary Harmonization](plots/boundary_harmonization_sankey.png)
+*Figure 4: New-to-old geometric area-weighted flow reallocating post-split districts back onto stable historical GADM parent boundaries.*
 
 ### B. Core Features
 1. **Crop Water Stress Index (CWSI) Proxy**: Combines thermal stress (high temperature) and water deficit (low precipitation and soil moisture):
-   $$
-   \text{CWSI}_{m} = \text{Temp\_Z}_{m} - (\text{Precip\_Z}_{m} + \text{Soil\_Z}_{m})
-   $$
-   
+
+   ```math
+   \text{CWSI}_{m} = \text{Temp}_{m}^{Z} - \left(\text{Precip}_{m}^{Z} + \text{Soil\_L2}_{m}^{Z}\right)
+   ```
+
    | 3D Response Surface for CWSI | CWSI vs Yield Time Series |
    | :---: | :---: |
    | ![3D Response Surface for CWSI](plots/cwsi_3d_response_surface.png) | ![CWSI vs Yield](plots/cwsi_vs_yield_time_series.png) |
-   | *Figure 4: Response surface across eastern rainfed Kharif rice districts.* | *Figure 5: Inverted August CWSI vs actual rice yield anomaly in Dharwad, Karnataka (2000–2022, r = −0.672).* |
+   | *Figure 5: Response surface across eastern rainfed Kharif rice districts.* | *Figure 6: Inverted August CWSI vs actual rice yield anomaly in Dharwad, Karnataka (2000–2022, r = −0.672).* |
 
 2. **Pre-2000 MODIS Burn-In & Optional Sensor Flag**: Because MODIS MOD13A1 begins in February 2000, 1997–1999 NDVI/EVI values are climatologically backfilled from the 2000–2022 MODIS record (`impute_modis_ndvi.py`) purely as a burn-in window to initialize lags and expanding baselines. Requiring `Lag3` removes all 1997–1999 rows before model fitting (modeled years: 2000–2022); an optional `Post2000` flag (`--include_sensor_flag`) is provided for no-lag experiments.
 3. **Optional Dynamic Phenological Alignment (`--include_phenology`)**: Maps climate variables relative to the peak vegetative month (maximum NDVI) per district-year:
-   * $t=0$: Peak month (`Peak`)
-   * $t=-1, -2$: Pre-peak sowing/emergence months (`Peak_Minus1`, `Peak_Minus2`)
-   * $t=+1$: Post-peak reproductive month (`Peak_Plus1`)
-
-   ![Sankey Diagram of Boundary Harmonization](plots/boundary_harmonization_sankey.png)
-   *Figure 6: New-to-old geometric area-weighted flow reallocating post-split districts back onto stable historical GADM parent boundaries.*
+   * *t* = 0: Peak month (`Peak`)
+   * *t* = −1, −2: Pre-peak sowing/emergence months (`Peak_Minus1`, `Peak_Minus2`)
+   * *t* = +1: Post-peak reproductive month (`Peak_Plus1`)
 
 ```mermaid
 flowchart TD
-    A[Raw Tabular Yield Data] --> B[District Boundary Mappings]
-    C[ERA5 & MODIS Climate Raster] --> D[Spatial-Temporal Aggregations]
-    B --> E[Spatial & Temporal Lags]
-    D --> F[Expanding Z-Scores & CWSI]
-    E & F --> G[Ensemble Regressor: CatBoost + XGBoost + LightGBM]
-    G --> |Out-of-Time Chronological Validation| H[Yield Hindcast Outputs]
+    A["Raw Tabular Yield Data"] --> B["District Boundary Mappings"]
+    C["ERA5, CHIRPS & MODIS Climate Rasters"] --> D["Spatial-Temporal Aggregations"]
+    B --> E["Spatial & Temporal Lags"]
+    D --> F["Expanding Z-Scores & CWSI"]
+    E & F --> G["Ensemble Regressor: CatBoost + XGBoost + LightGBM"]
+    G -->|"Out-of-Time Chronological Validation"| H["Yield Hindcast Outputs"]
 ```
 
 ---
@@ -275,6 +278,10 @@ The TFT is trained with strict out-of-time chronological cross-validation and co
 
 ```
 TerraYield-ML/
+├── CHANGELOG.md                # Release history and methodology notes
+├── CITATION.cff                # Machine-readable citation metadata
+├── data_descriptor.md          # Dataset descriptor and harmonization details
+├── data_dictionary.md          # Column-level schema and units reference
 ├── requirements.txt            # System dependencies
 ├── train_crop.py               # Unified crop training, evaluation, and model serialization CLI
 ├── train_tft.py                # Temporal Fusion Transformer training and comparison CLI
@@ -283,8 +290,9 @@ TerraYield-ML/
 ├── tune_rice_optuna.py         # Optuna hyperparameter tuning utility
 ├── generate_plots.py           # Reproducible plot generator reading results/ and data/processed/
 ├── demo_load.py                # Minimal reference script to join yield and climate CSVs
-├── plots/                      # 18 data-driven figures + 2 methodology figures + static workflow diagrams
+├── plots/                      # 20 data-driven figures + 2 methodology figures + 3 static workflow diagrams
 ├── results/                    # Verified JSON/CSV outputs and master_results_index.json
+├── scratch/                    # Ablation, weight optimization, and benchmark validation scripts
 ├── data/
 │   ├── raw/                    # Web-scraped DESAgri CSVs
 │   └── processed/              # Canonical harmonized CSVs, climate panel, crosswalk, and weights
@@ -404,6 +412,8 @@ python train_crop.py [crop_profile] [options]
 - `--include_lag3`: Include a 3-year historical yield lag feature.
 - `--include_phenology`: Enable dynamic phenological month alignment features.
 - `--include_sensor_flag`: Include post-2000 satellite sensor boundary flags.
+- `--no_yield_lags`: Disable all yield lag features for climate-only ablation experiments.
+- `--output_json`: Optional path to save structured evaluation JSON results.
 
 #### Kharif Rice Execution Examples:
 * **Train Kharif Rice Canonical Model (Avg R² = 0.7449 ± 0.0439)**:
@@ -480,7 +490,7 @@ We evaluate monthly phenological stress progression and feature correlation stru
 | Joyplot Ridgeline | Feature Network Graph | Variance Partitioning |
 | :---: | :---: | :---: |
 | ![Ridgeline Plot](plots/phenological_stress_ridgeline.png) | ![Network Graph](plots/feature_collinearity_network.png) | ![Variance Partitioning](plots/variance_partitioning_donut.png) |
-| *Figure 16: Joyplot showing phenological stress shifts.* | *Figure 17: Feature collinearity network ($\vert r \vert \gt 0.65$).* | *Figure 18: Donut chart showing partition of explained variance.* |
+| *Figure 16: Joyplot showing phenological stress shifts.* | *Figure 17: Feature collinearity network (\|r\| > 0.65).* | *Figure 18: Donut chart showing partition of explained variance.* |
 
 ---
 
